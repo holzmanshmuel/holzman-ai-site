@@ -164,8 +164,9 @@
   .phase .titled .data { color: var(--muted); }
   .phase h3 { font-weight: 800; font-size: 22px; letter-spacing: -.02em; line-height: 1.2; }
   .phase p { font-size: 16px; }
-  .phase .out { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); font-size: 15px; color: var(--muted); }
-  .phase .out b { color: var(--ink); font-weight: 600; }
+  .work { display: grid; gap: 12px; }
+  .phase .out, .work .out { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line-2); font-size: 15px; color: var(--muted); }
+  .phase .out b, .work .out b { color: var(--ink); font-weight: 600; }
   .model { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; margin-top: 18px; align-items: start; }
   .model h3 { font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
   .model .lead-strong { font-size: 18px; margin-top: 6px; color: var(--body); font-weight: 700; }
@@ -377,6 +378,20 @@
           <div class="t">Small monthly retainer</div>
           <p class="d">Covers monitoring, maintenance, small improvements, and someone to call when something breaks.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="h-sec" id="work-h">Recent work</h2>
+        <p class="lead-strong">Healthcare: a case-management system, fixed and secured in under two weeks.</p>
+      </div>
+      <div class="card-flat work reveal">
+        <div class="titled"><span class="tile t-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="data">Community care organization</span></div>
+        <p>Their team runs every case through its own case-management app. We fixed it in place instead of replacing it: intake, reminders and dashboards that keep every case moving. Then we added the protection health data needs: access rules, automatic logout, two-factor sign-in for every account that turns it on, and encryption for the most sensitive patient details and every uploaded file. Every change is tested on demo data and independently reviewed before it reaches their staff.</p>
+        <div class="out">Delivered in <b>12 days</b>, against a four-week plan</div>
       </div>
     </div>
   </section>
