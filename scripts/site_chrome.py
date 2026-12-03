@@ -31,6 +31,7 @@ files; pages and the deploy are untouched.
 import argparse
 import collections
 import fnmatch
+import html
 import html.parser
 import json
 import pathlib
@@ -43,7 +44,17 @@ SITE_HOSTS = {"holzman.ai", "www.holzman.ai"}
 SKIP_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
 
 HEADER_RE = re.compile(r'<header class="site-bar">.*?</header>', re.S)
-OWN_URL_RE = re.compile(r"https?://(?:www\.)?holzman\.ai(?![\w.-])[^\s<>\"'),\]]*")
+OWN_URL_RE = re.compile(r"https?://(?:www\.)?holzman\.ai(?![\w.-])[^\s<>\"'`(){}\[\],\u201c\u201d\u2018\u2019]*")
+
+
+def own_urls(text: str) -> list:
+    """Own-site addresses written anywhere in text, without sentence punctuation after them."""
+    out = []
+    for url in OWN_URL_RE.findall(text):
+        url = html.unescape(url.split("&quot;")[0]).rstrip(".,;:!?")
+        if url not in out:
+            out.append(url)
+    return out
 FOOTER_RE = re.compile(r'<footer class="site-foot">.*?</footer>', re.S)
 
 EXCEPTIONS_FILE = "scripts/site_chrome_exceptions.json"
@@ -228,14 +239,19 @@ def check_links(root: pathlib.Path, pages: dict, problems: list) -> int:
         p = Links()
         p.feed(pages[page])
         parsed[page] = p
+        seen = set()
         for url in p.urls:
-            check(page, url, slug(page))
-        for url in OWN_URL_RE.findall(pages[page]):
-            check(page, url, "/", check_fragment=False)
+            if url not in seen:
+                seen.add(url)
+                check(page, url, slug(page))
+        for url in own_urls(pages[page]):
+            if url not in seen:  # already checked as an href/src
+                seen.add(url)
+                check(page, url, "/", check_fragment=False)
     for name in ("sitemap.xml", "robots.txt", "llms.txt"):
         f = root / name
         if f.is_file():
-            for url in OWN_URL_RE.findall(f.read_text()):
+            for url in own_urls(f.read_text()):
                 check(name, url, "/")
     return checked
 

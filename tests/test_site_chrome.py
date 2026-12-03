@@ -184,6 +184,19 @@ class SiteChrome(unittest.TestCase):
         self.edit("index.html", '"https://holzman.ai/#organization"', '"https://holzman.ai/org#organization"')
         self.assertFails("link 'https://holzman.ai/org#organization' points at nothing")
 
+    def test_address_in_a_sentence_keeps_its_punctuation_out(self):
+        self.edit("about.html", "</main>",
+                  "<p>See https://holzman.ai/work. Or https://holzman.ai/work; or “https://holzman.ai/work”!"
+                  " `https://holzman.ai/work` {https://holzman.ai/work}</p>"
+                  '<meta name="description" content="Go to &quot;https://holzman.ai/work&quot;, now"></main>')
+        self.assertPasses()
+
+    def test_broken_address_reported_once(self):
+        self.edit("about.html", "</head>", '<link rel="canonical" href="https://holzman.ai/abuot"></head>')
+        self.edit("about.html", "</main>", '<a href="https://holzman.ai/abuot">x</a></main>')
+        out = self.assertFails("link 'https://holzman.ai/abuot' points at nothing")
+        self.assertEqual(out.count("abuot"), 1, out)
+
     def test_outside_address_not_checked(self):
         self.edit("about.html", "https://example.com/nowhere", "https://example.com/elsewhere")
         self.assertPasses()
