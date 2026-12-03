@@ -13,3 +13,5 @@ worker
 .github
 scripts
 tests
+# repo notes, never served (HOLZMAN-470)
+README.md
