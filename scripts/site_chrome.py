@@ -12,14 +12,17 @@ What it checks:
   1. Menu: every page's menu equals the menu most pages share, after two
      harmless differences are evened out: aria-current="page" is dropped,
      and a same-page link "#x" is read as "/<page>#x". Pages that differ on
-     purpose are listed in MENU_EXCEPTIONS with the exact lines they drop
-     and add. An exception that is no longer needed is also a failure, so
+     purpose are listed in scripts/site_chrome_exceptions.json with the
+     exact lines they drop and add, and why. An exception that is no longer needed is also a failure, so
      the list stays true.
-  2. Footer: the same rule, with FOOTER_EXCEPTIONS (empty today).
-  3. Links: every internal href/src on every served page, and every
-     https://holzman.ai/... address in sitemap.xml, robots.txt and llms.txt,
-     points at a file the site serves (not hidden by .assetsignore) or at a
-     _redirects rule. A "#part" must name an id on the target page.
+  2. Footer: the same rule (no footer exceptions today).
+  3. Links: every internal href/src on every served page, every
+     https://holzman.ai/... address elsewhere in a page (meta tags such as
+     og:image and og:url, JSON-LD), and every such address in sitemap.xml,
+     robots.txt and llms.txt, points at a file the site serves (not hidden by
+     .assetsignore) or at a _redirects rule. In an href/src, a "#part" must
+     name an id on the target page (in meta and JSON-LD it is an identifier,
+     not a place on the page, so only the path is checked).
      Outside addresses are not checked (no network).
 
 CI runs `check` on every pull request and every push to main. It only reads
@@ -29,6 +32,7 @@ import argparse
 import collections
 import fnmatch
 import html.parser
+import json
 import pathlib
 import re
 import sys
@@ -39,43 +43,17 @@ SITE_HOSTS = {"holzman.ai", "www.holzman.ai"}
 SKIP_SCHEMES = ("mailto:", "tel:", "javascript:", "data:")
 
 HEADER_RE = re.compile(r'<header class="site-bar">.*?</header>', re.S)
+OWN_URL_RE = re.compile(r"https?://(?:www\.)?holzman\.ai(?![\w.-])[^\s<>\"'),\]]*")
 FOOTER_RE = re.compile(r'<footer class="site-foot">.*?</footer>', re.S)
 
-# Pages whose menu differs from the shared one ON PURPOSE. Lines are compared
-# after normalizing (see module docstring), with surrounding spaces removed.
-MENU_EXCEPTIONS = {
-    "examples.html": {
-        "why": "has its own contact form, so the menu button says Get in touch and jumps to it",
-        "drop": [
-            '<a href="/book">Book a call</a>',
-            '<a class="btn btn-white btn-sm nav-wide" href="/#contact">Start a conversation</a>',
-        ],
-        "add": [
-            '<a class="btn btn-white btn-sm nav-wide" href="/examples#contact">Get in touch</a>',
-        ],
-    },
-    "ledgerly.html": {
-        "why": "Ledgerly pages link to each other; the main menu leaves Ledgerly out; it has its own contact section",
-        "drop": [
-            '<a class="btn btn-white btn-sm nav-wide" href="/#contact">Start a conversation</a>',
-        ],
-        "add": [
-            '<a href="/ledgerly">Ledgerly</a>',
-            '<a class="btn btn-white btn-sm nav-wide" href="/ledgerly#contact">Start a conversation</a>',
-        ],
-    },
-    "privacy.html": {
-        "why": "a Ledgerly page: links back to Ledgerly",
-        "drop": [],
-        "add": ['<a href="/ledgerly">Ledgerly</a>'],
-    },
-    "terms.html": {
-        "why": "a Ledgerly page: links back to Ledgerly",
-        "drop": [],
-        "add": ['<a href="/ledgerly">Ledgerly</a>'],
-    },
-}
-FOOTER_EXCEPTIONS = {}
+EXCEPTIONS_FILE = "scripts/site_chrome_exceptions.json"
+
+
+def load_exceptions(root: pathlib.Path) -> dict:
+    """{"menu": {page: rule}, "footer": {page: rule}} from the root's exceptions file."""
+    path = root / EXCEPTIONS_FILE
+    data = json.loads(path.read_text()) if path.is_file() else {}
+    return {"menu": data.get("menu", {}), "footer": data.get("footer", {})}
 
 
 def slug(page: str) -> str:
@@ -222,7 +200,7 @@ def check_links(root: pathlib.Path, pages: dict, problems: list) -> int:
 
     checked = 0
 
-    def check(source: str, url: str, base_path: str):
+    def check(source: str, url: str, base_path: str, check_fragment: bool = True):
         nonlocal checked
         if url.lower().startswith(SKIP_SCHEMES):
             return
@@ -243,7 +221,7 @@ def check_links(root: pathlib.Path, pages: dict, problems: list) -> int:
             problems.append(f"{source}: link {url!r} points at nothing the site serves")
             return
         frag = urllib.parse.unquote(parts.fragment)
-        if frag and target.endswith(".html") and frag not in page_ids(target):
+        if check_fragment and frag and target.endswith(".html") and frag not in page_ids(target):
             problems.append(f"{source}: link {url!r}: no id {frag!r} on {target}")
 
     for page in pages:
@@ -252,10 +230,12 @@ def check_links(root: pathlib.Path, pages: dict, problems: list) -> int:
         parsed[page] = p
         for url in p.urls:
             check(page, url, slug(page))
+        for url in OWN_URL_RE.findall(pages[page]):
+            check(page, url, "/", check_fragment=False)
     for name in ("sitemap.xml", "robots.txt", "llms.txt"):
         f = root / name
         if f.is_file():
-            for url in re.findall(r"https?://[^\s<>\"')\]]+", f.read_text()):
+            for url in OWN_URL_RE.findall(f.read_text()):
                 check(name, url, "/")
     return checked
 
@@ -275,8 +255,9 @@ def cmd_check(args) -> int:
     problems = []
     if not pages:
         problems.append(f"no pages found under {root}")
-    check_shared("menu", HEADER_RE, MENU_EXCEPTIONS, pages, problems)
-    check_shared("footer", FOOTER_RE, FOOTER_EXCEPTIONS, pages, problems)
+    exceptions = load_exceptions(root)
+    check_shared("menu", HEADER_RE, exceptions["menu"], pages, problems)
+    check_shared("footer", FOOTER_RE, exceptions["footer"], pages, problems)
     links = check_links(root, pages, problems)
     for p in problems:
         print(p)
@@ -284,7 +265,7 @@ def cmd_check(args) -> int:
         print(f"FAIL: {len(problems)} problem(s)")
         return 1
     print(f"ok: {len(pages)} pages share one menu and one footer "
-          f"({len(MENU_EXCEPTIONS)} listed menu exceptions); {links} internal links resolve")
+          f"({len(exceptions['menu'])} listed menu exceptions); {links} internal links resolve")
     return 0
 
 

@@ -1,0 +1,40 @@
+{
+  "_note": "Pages whose menu or footer differs from the shared one ON PURPOSE (HOLZMAN-479). Lines are compared after normalizing (see site_chrome.py), with surrounding spaces removed. An exception that is no longer needed fails the check.",
+  "menu": {
+    "examples.html": {
+      "why": "has its own contact form, so the menu button says Get in touch and jumps to it",
+      "drop": [
+        "<a href=\"/book\">Book a call</a>",
+        "<a class=\"btn btn-white btn-sm nav-wide\" href=\"/#contact\">Start a conversation</a>"
+      ],
+      "add": [
+        "<a class=\"btn btn-white btn-sm nav-wide\" href=\"/examples#contact\">Get in touch</a>"
+      ]
+    },
+    "ledgerly.html": {
+      "why": "Ledgerly pages link to each other; the main menu leaves Ledgerly out; it has its own contact section",
+      "drop": [
+        "<a class=\"btn btn-white btn-sm nav-wide\" href=\"/#contact\">Start a conversation</a>"
+      ],
+      "add": [
+        "<a href=\"/ledgerly\">Ledgerly</a>",
+        "<a class=\"btn btn-white btn-sm nav-wide\" href=\"/ledgerly#contact\">Start a conversation</a>"
+      ]
+    },
+    "privacy.html": {
+      "why": "a Ledgerly page: links back to Ledgerly",
+      "drop": [],
+      "add": [
+        "<a href=\"/ledgerly\">Ledgerly</a>"
+      ]
+    },
+    "terms.html": {
+      "why": "a Ledgerly page: links back to Ledgerly",
+      "drop": [],
+      "add": [
+        "<a href=\"/ledgerly\">Ledgerly</a>"
+      ]
+    }
+  },
+  "footer": {}
+}
