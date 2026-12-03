@@ -51,7 +51,7 @@ def own_urls(text: str) -> list:
     """Own-site addresses written anywhere in text, without sentence punctuation after them."""
     out = []
     for url in OWN_URL_RE.findall(text):
-        url = html.unescape(url.split("&quot;")[0]).rstrip(".,;:!?")
+        url = html.unescape(url.split("&quot;")[0]).rstrip(".,;:!?*")
         if url not in out:
             out.append(url)
     return out
