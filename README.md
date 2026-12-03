@@ -14,3 +14,4 @@ The source of https://holzman.ai: hand-written pages plus a small Cloudflare Wor
 - A small Worker. It serves those files and accepts the homepage contact form. The form's destination is kept as a Worker secret and never appears in this repository.
 - A date check for the "current as of" line on the page for AI agents. It runs on every pull request.
 - The menu and footer are copied into every page. When you change one, change all of them.
+- A menu, footer and link check. It runs on every pull request and fails when one page was missed, or when an internal link points at nothing the site serves. It also checks the site's own addresses in page metadata (preview images, page addresses) and in the sitemap. Pages that differ on purpose are listed in the check's exceptions file, each with its reason.

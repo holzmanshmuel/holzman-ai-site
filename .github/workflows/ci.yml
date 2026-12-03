@@ -33,3 +33,15 @@ jobs:
           else
             python3 -I scripts/for_agents_date.py check
           fi
+
+  # HOLZMAN-479: every page carries its own copy of the menu and footer.
+  # This job fails when one page was missed in a menu or footer change, or
+  # when an internal link points at nothing the site serves. Read-only.
+  site-chrome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests for the menu, footer and link check
+        run: python3 -I tests/test_site_chrome.py
+      - name: Menu, footer and link check
+        run: python3 -I scripts/site_chrome.py check
