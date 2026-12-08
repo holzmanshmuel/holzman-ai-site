@@ -380,7 +380,7 @@ const fromHash=()=>{const h=location.hash.slice(1);const k=Object.keys(HN).find(
 
 const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,250):ms));
 const scrollToEl=el=>{if(!el||TR.on)return;const r=el.getBoundingClientRect();if(r.bottom>innerHeight-24||r.top<0)el.scrollIntoView({block:r.height>innerHeight*.7?'start':'center',behavior:reduce?'auto':'smooth'})};
-const ask=async(i,typed,fb)=>{const sc=S.scene;if(S.busy||sc==='brk')return;const item=i>=0?Q[sc][i]:null;S.busy=true;
+const ask=async(i,typed,fb)=>{const sc=S.scene;if(S.busy||sc==='brk')return;const item=i>=0?Q[sc][i]:null;if(i>=0&&!item)return;S.busy=true;
  const ms=S.m[sc],t=item&&item.t||[null,null];
  ms.push({who:'me',html:typed?typed.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):item.q,t:t[0]});
  if(i>=0)S.asked[sc].add(i);
@@ -411,14 +411,14 @@ $('#stage').addEventListener('click',e=>{const t=e.target;let b;
    const x=$('#x'+mi);if(x){x.hidden=false;x.innerHTML=rowHTML(s.d,s.r)}return}
  if(b=t.closest('.dt')){showDoc(b.dataset.doc,null);return}
  if(b=t.closest('[data-act="book"]')){book();return}
- if(b=t.closest('[data-go]')){setScene(b.dataset.go);scrollTo({top:$('.app').offsetTop-8,behavior:'auto'});return}});
+ if(b=t.closest('[data-go]')){if(S.busy)return;setScene(b.dataset.go);scrollTo({top:$('.app').offsetTop-8,behavior:'auto'});return}});
 $('#stage').addEventListener('submit',e=>{e.preventDefault();const v=$('#qin').value.trim();if(!v||S.busy)return;$('#qin').value='';const qs=Q[S.scene]||[];let i=qs.findIndex(x=>x.k.test(v)),fb=null;if(EMRX.test(v)&&!(S.scene==='jan'&&i===0)){i=-1;fb=EMERG}ask(i,v,fb)});
 const resetDemo=()=>{S.m={nov:[],jan:[]};S.asked={nov:new Set(),jan:new Set()};S.busy=false;S.doc=null;S.row=null;S.booked=false;S.pressed=null;S.scene='nov';history.replaceState(null,'',location.pathname+location.search);render()};
 $('#reset').addEventListener('click',()=>{if(S.busy)return;tourEnd();resetDemo()});
 fromHash();render();
 
 /* ---------- guided tour ---------- */
-const lastBot=()=>{const ms=S.m[S.scene];for(let i=ms.length-1;i>=0;i--)if(ms[i].who==='bot')return '#m'+i;return '#msgs'};
+const lastBot=()=>{const ms=S.m[S.scene]||[];for(let i=ms.length-1;i>=0;i--)if(ms[i].who==='bot')return '#m'+i;return '#msgs'};
 const STEPS=[
  {sel:'#sit',scene:'nov',t:"Meet Dana, a made-up employee choosing a health plan for 2027. Two things coming up for her family matter for the choice."},
  {sel:'#asks',scene:'nov',t:"She asks in her own words, like a text message. Press Ask to send her first question.",next:'Ask',act:()=>{ask(0);TR.i++;tourShow()}},
@@ -454,7 +454,7 @@ const tourShow=()=>{const st=STEPS[TR.i];if(st.scene&&S.scene!==st.scene)setScen
  const el=tEl();if(el){const r=el.getBoundingClientRect();el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center',behavior:'auto'});if(r.height>innerHeight*.6)scrollBy(0,-16)}
  tourSync();const ring=$('#tring');ring.style.animation='none';void ring.offsetWidth;ring.style.animation='';$('#tnext').focus({preventScroll:true})};
 const tourStart=()=>{if(S.busy)return;TR.on=true;TR.i=0;resetDemo();tourShow()};
-const tourEnd=()=>{TR.on=false;$('#tring').hidden=true;$('#tbub').hidden=true;try{localStorage.setItem('benTourDone','1')}catch(_){}};
+const tourEnd=()=>{const f=$('#tbub').contains(document.activeElement);TR.on=false;$('#tring').hidden=true;$('#tbub').hidden=true;try{localStorage.setItem('benTourDone','1')}catch(_){}if(f)$('#tourbtn').focus({preventScroll:true})};
 $('#tnext').addEventListener('click',()=>{const st=STEPS[TR.i];if(st.wait&&!st.wait())return;if(st.act)return st.act();if(TR.i>=STEPS.length-1)return tourEnd();TR.i++;tourShow()});
 $('#tback').addEventListener('click',()=>{if(TR.i>0){TR.i--;tourShow()}});
 $('#tskip').addEventListener('click',tourEnd);
