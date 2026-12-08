@@ -2,9 +2,8 @@
   "_note": "Pages whose menu or footer differs from the shared one ON PURPOSE (HOLZMAN-479). Lines are compared after normalizing (see site_chrome.py), with surrounding spaces removed. An exception that is no longer needed fails the check.",
   "menu": {
     "examples.html": {
-      "why": "has its own contact form, so the menu button says Get in touch and jumps to it. The Book a call text link is missing because it was never added to this page when the other menus got it (a known miss, left for a separate content change); the narrow-screen Book a call button is there",
+      "why": "has its own contact form, so the menu button says Get in touch and jumps to it",
       "drop": [
-        "<a href=\"/book\">Book a call</a>",
         "<a class=\"btn btn-white btn-sm nav-wide\" href=\"/#contact\">Start a conversation</a>"
       ],
       "add": [

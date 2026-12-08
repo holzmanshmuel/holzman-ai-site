@@ -128,11 +128,11 @@ h1, h2, h3, h4 { margin: 0; color: var(--ink); font-family: var(--display); text
 .dusk-nav .links a:not(.btn):hover { color: #fff; background: rgba(255, 255, 255, .12); }
 .dusk-nav .links a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .14); }
 .dusk-nav .btn { margin-left: 8px; white-space: nowrap; }
-/* full-size logo whenever the text links show; on phones it shrinks to make room for the button */
+/* full-size logo whenever the text links show; on phones it takes the room the Book a call button and the
+   Menu icon leave (kept at least as big as before the Menu was added: see the 520px rules) */
 @media (min-width: 901px) { .dusk-nav .lockup { flex-shrink: 0; } }
 .dusk-nav .lockup { min-width: 0; }
 .dusk-nav .lockup img { max-width: 100%; height: auto; max-height: 38px; }
-/* under 360px the logo gets the row to itself; the same button sits in the hero just below */
 /* 901–1099px: the two lowest-priority links step aside so the menu stays on one row at full logo size */
 @media (max-width: 1099px) { .dusk-nav .links .nav-lo { display: none; } }
 .dusk-copy { position: relative; z-index: 2; text-align: center; max-width: 840px; margin: 0 auto; padding-top: 64px; }
@@ -163,17 +163,31 @@ html { scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 1
 @media (prefers-reduced-transparency: reduce) { .site-bar.scrolled { background-color: var(--dusk-deep); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .site-bar .dusk-nav { height: var(--bar-h); padding-block: 0; }
 .site-bar + .dusk { padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); }
+/* focus ring: white on the bar's dark blue (the page's blue ring is about 1.75:1 there) */
+.site-bar :focus-visible { outline-color: #fff; }
 /* one header button: "Start a conversation" on wide screens, "Book a call" on phones (text links are hidden there) */
 .dusk-nav .nav-narrow { display: none; }
 @media (max-width: 900px) { .dusk-nav .nav-wide { display: none; } .dusk-nav .nav-narrow { display: inline-flex; } }
 /* phones: a Menu button opens the same text links as a panel under the bar (HOLZMAN-522).
    Wide screens never see the button, and the wrapper around the links is invisible to the layout there.
-   The button starts hidden and the page script shows it, so without the script the bar is as before. */
+   The button starts hidden and the page script shows it, so without the script the bar is as before.
+   It shows a three-line icon (an X while open); its name, "Menu", is visually hidden text. The 44px square
+   reaches 12px into the bar's right padding, so the icon lines up with the page edge and the logo keeps
+   its room. The icon simply changes, with no movement. */
 .dusk-nav .nav-toggle { display: none; }
 @media (min-width: 901px) { .dusk-nav .nav-menu { display: contents; } }
 @media (max-width: 900px) {
-  .dusk-nav .nav-toggle:not([hidden]) { display: inline-flex; }
-  .dusk-nav .nav-toggle[aria-expanded="true"] { background: rgba(255, 255, 255, .26); }
+  .dusk-nav .links { gap: 0; }
+  .dusk-nav .nav-toggle:not([hidden]) {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 44px; height: 44px; margin-right: -12px; padding: 4px; border: 0; border-radius: var(--r-ctl);
+    background: none; background-clip: content-box; color: #fff; cursor: pointer;
+  }
+  .dusk-nav .nav-toggle:focus-visible { outline-offset: -2px; }
+  .dusk-nav .nav-toggle[aria-expanded="true"] { background-color: rgba(255, 255, 255, .14); }
+  .dusk-nav .nav-toggle svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .dusk-nav .nav-toggle .i-close, .dusk-nav .nav-toggle[aria-expanded="true"] .i-open { display: none; }
+  .dusk-nav .nav-toggle[aria-expanded="true"] .i-close { display: inline; }
   .dusk-nav .nav-menu { display: none; }
   /* the panel hangs from the whole bar, edge to edge */
   .site-bar .dusk-nav { position: static; }
@@ -187,9 +201,7 @@ html { scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 1
   .site-bar.menu-open .nav-menu a:not(.btn) { display: flex; align-items: center; min-height: 48px; padding: 10px 12px; font-size: 17px; white-space: normal; }
 }
 @media (max-width: 520px) { .site-bar.menu-open .nav-menu { padding-inline: 4px; } }
-/* under 360px the logo would get too small beside two buttons: the Menu (which has Book a call in it) stays,
-   and the hero's own Book a call sits just below */
-@media (max-width: 359px) { .dusk-nav .nav-narrow:has(+ .nav-toggle:not([hidden])) { display: none; } }
+@media (max-width: 900px) and (hover: hover) { .dusk-nav .nav-toggle:hover { background-color: rgba(255, 255, 255, .14); } }
 
 .over-dusk { position: relative; z-index: 4; margin-top: -170px; }
 .dusk.compact + .over-dusk, .dusk.compact + main > .over-dusk:first-child { margin-top: -110px; }
@@ -200,7 +212,10 @@ html { scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 1
   .dusk-copy { padding-top: 40px; }
   .dusk.home { --pb: 250px; }
   .dusk .hills { height: 120px; }
-  .dusk-nav .btn { padding: 9px 14px; font-size: 14px; min-height: 40px; }
+  /* the logo, then Book a call and the Menu icon close beside it: together they take no more room than
+     Book a call alone did before the Menu, so the logo is no smaller */
+  .dusk-nav { gap: 8px; }
+  .dusk-nav .btn { margin-left: 0; padding: 9px 8px; font-size: 13px; min-height: 40px; }
   /* stacked hero buttons share one width */
   .dusk-ctas { flex-direction: column; align-items: center; }
   .dusk-ctas .btn { width: 100%; max-width: 340px; }
