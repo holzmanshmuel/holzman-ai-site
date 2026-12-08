@@ -44,7 +44,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dusk.css?v=2026-10-13b">
+<link rel="stylesheet" href="/dusk.css?v=2026-12-08">
 <style>
   /* /examples only; the system lives in /dusk.css */
   .dusk-copy .lead b { font-weight: 700; }
@@ -89,7 +89,9 @@
 
   .contact-card { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
   .contact-card .lead { margin-top: 14px; }
-  .contact-actions { display: grid; gap: 18px; justify-items: start; }
+  /* WhatsApp and Book a call side by side (they wrap on a phone); the email row below them */
+  .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 12px; }
+  .contact-actions .email-row { flex-basis: 100%; }
   .contact-actions .btn svg { width: 19px; height: 19px; }
   .email-label { font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
   .email-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -124,12 +126,16 @@
     <nav class="dusk-nav" aria-label="Main">
       <a class="lockup" href="/" aria-label="Holzman AI &amp; Automations home"><img src="/logo-reverse.svg" alt="Holzman AI &amp; Automations" width="276" height="38"></a>
       <div class="links">
-        <a class="nav-lo" href="/#how">How we work</a>
-        <a href="/examples" aria-current="page">Examples</a>
-        <a href="/amazon-sellers">Amazon sellers</a>
-        <a class="nav-lo" href="/#about">About</a>
-        <a class="btn btn-white btn-sm nav-wide" href="#contact">Get in touch</a>
         <a class="btn btn-white btn-sm nav-narrow" href="/book">Book a call</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path class="i-open" d="M2 5h16M2 10h16M2 15h16"/><path class="i-close" d="M4 4l12 12M16 4L4 16"/></svg><span class="sr-only">Menu</span></button>
+        <div class="nav-menu" id="site-menu">
+          <a class="nav-lo" href="/#how">How we work</a>
+          <a href="/examples" aria-current="page">Examples</a>
+          <a href="/amazon-sellers">Amazon sellers</a>
+          <a class="nav-lo" href="/#about">About</a>
+          <a href="/book">Book a call</a>
+        </div>
+        <a class="btn btn-white btn-sm nav-wide" href="#contact">Get in touch</a>
       </div>
     </nav>
   </div>
@@ -416,6 +422,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
             Message me on WhatsApp
           </a>
+          <a class="btn btn-quiet" href="/book">Book a call</a>
           <div class="email-row">
             <p class="email-label">Email</p>
             <div class="email-line">
@@ -480,6 +487,6 @@
     copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy'; copyStatus.textContent = ''; }, 2000);
   });
 </script>
-<script src="/dusk.js?v=2026-10-13" defer></script>
+<script src="/dusk.js?v=2026-12-08" defer></script>
 </body>
 </html>

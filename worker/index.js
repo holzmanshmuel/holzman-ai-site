@@ -66,7 +66,8 @@ async function handleContact(request, env, url) {
   // success and nothing is forwarded.
   if (text(fields.website).trim()) return json({ ok: true });
 
-  if (!inquiry.name || !EMAIL_RE.test(inquiry.email)) {
+  // Name, a valid email and the workflow are required; the page checks the same three (HOLZMAN-522).
+  if (!inquiry.name || !EMAIL_RE.test(inquiry.email) || !inquiry.message) {
     return json({ ok: false, error: "invalid" }, 422);
   }
 

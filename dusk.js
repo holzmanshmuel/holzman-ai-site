@@ -37,7 +37,7 @@
         [].push.apply(boxes, [].slice.call(range.getClientRects()));
       });
       [].forEach.call(sky.querySelectorAll('.dusk-copy .btn'), function (el) { boxes.push(el.getBoundingClientRect()); });
-      [].forEach.call(document.querySelectorAll('.site-bar .dusk-nav a'), function (el) { boxes.push(el.getBoundingClientRect()); });
+      [].forEach.call(document.querySelectorAll('.site-bar .dusk-nav a, .site-bar .dusk-nav button'), function (el) { boxes.push(el.getBoundingClientRect()); });
       [].forEach.call(sky.querySelectorAll('.stars circle'), function (c) {
         var r = c.getBoundingClientRect();
         var hit = boxes.some(function (b) { return r.right > b.left - 8 && r.left < b.right + 8 && r.bottom > b.top - 6 && r.top < b.bottom + 6; });
@@ -65,6 +65,35 @@
     window.addEventListener('scroll', function () {
       if (!barQueued) { barQueued = true; window.requestAnimationFrame(setBar); }
     }, { passive: true });
+  }
+  // Phones (HOLZMAN-522): the Menu button opens the same links the wide menu shows, in a panel
+  // under the bar. Escape, choosing a link or a tap outside closes it. The button stays hidden
+  // without this script, and wide screens never show it.
+  var menuBtn = bar && bar.querySelector('.nav-toggle');
+  var menu = menuBtn && document.getElementById(menuBtn.getAttribute('aria-controls'));
+  if (menuBtn && menu) {
+    var isOpen = function () { return menuBtn.getAttribute('aria-expanded') === 'true'; };
+    var setMenu = function (open) {
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      bar.classList.toggle('menu-open', open);
+    };
+    menuBtn.hidden = false;
+    menuBtn.addEventListener('click', function () { setMenu(!isOpen()); });
+    document.addEventListener('keydown', function (e) {
+      if (!isOpen() || (e.key !== 'Escape' && e.key !== 'Esc')) return;
+      var inside = bar.contains(document.activeElement);
+      setMenu(false);
+      if (inside) menuBtn.focus();
+    });
+    menu.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', function (e) { if (isOpen() && !bar.contains(e.target)) setMenu(false); });
+    // Tabbing on past the last link leaves the menu: close it so it doesn't cover the page.
+    bar.addEventListener('focusout', function (e) { if (isOpen() && e.relatedTarget && !bar.contains(e.relatedTarget)) setMenu(false); });
+    // Widening the window past the phone layout closes the panel, so it isn't open on return.
+    var wide = window.matchMedia && window.matchMedia('(min-width: 901px)');
+    var onWide = function () { if (wide.matches) setMenu(false); };
+    if (wide && wide.addEventListener) wide.addEventListener('change', onWide);
+    else if (wide && wide.addListener) wide.addListener(onWide);
   }
   // WCAG 2.2.2 (Pause, Stop, Hide): one switch in the footer pauses every looping animation.
   // The label names the action (no aria-pressed, which would contradict a changing label).
