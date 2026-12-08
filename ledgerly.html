@@ -67,7 +67,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dusk.css?v=2026-10-13b">
+<link rel="stylesheet" href="/dusk.css?v=2026-12-08">
 <style>
   /* /ledgerly only; the system lives in /dusk.css */
   .dusk-copy .lead { max-width: 640px; text-wrap: pretty; }
@@ -153,14 +153,17 @@
     <nav class="dusk-nav" aria-label="Main">
       <a class="lockup" href="/" aria-label="Holzman AI &amp; Automations home"><img src="/logo-reverse.svg" alt="Holzman AI &amp; Automations" width="276" height="38"></a>
       <div class="links">
-        <a class="nav-lo" href="/#how">How we work</a>
-        <a href="/examples">Examples</a>
-        <a href="/amazon-sellers">Amazon sellers</a>
-        <a href="/ledgerly" aria-current="page">Ledgerly</a>
-        <a class="nav-lo" href="/#about">About</a>
-        <a href="/book">Book a call</a>
-        <a class="btn btn-white btn-sm nav-wide" href="#contact">Start a conversation</a>
         <a class="btn btn-white btn-sm nav-narrow" href="/book">Book a call</a>
+        <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>Menu</button>
+        <div class="nav-menu" id="site-menu">
+          <a class="nav-lo" href="/#how">How we work</a>
+          <a href="/examples">Examples</a>
+          <a href="/amazon-sellers">Amazon sellers</a>
+          <a href="/ledgerly" aria-current="page">Ledgerly</a>
+          <a class="nav-lo" href="/#about">About</a>
+          <a href="/book">Book a call</a>
+        </div>
+        <a class="btn btn-white btn-sm nav-wide" href="#contact">Start a conversation</a>
       </div>
     </nav>
   </div>
@@ -341,6 +344,6 @@
   </div>
 </footer>
 
-<script src="/dusk.js?v=2026-10-13" defer></script>
+<script src="/dusk.js?v=2026-12-08" defer></script>
 </body>
 </html>

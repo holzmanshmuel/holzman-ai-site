@@ -118,7 +118,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Caveat:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dusk.css?v=2026-10-13b">
+<link rel="stylesheet" href="/dusk.css?v=2026-12-08">
 <style>
   /* homepage only; the system lives in /dusk.css */
   .eng { display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: center; }
@@ -186,7 +186,7 @@
   .amz p { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--ink); letter-spacing: -.015em; line-height: 1.35; max-width: 640px; }
 
   .memo-wrap { display: flex; justify-content: center; }
-  .memo { background: var(--surface); max-width: 700px; border-radius: 10px; padding: 48px 52px 40px; transform: rotate(-1.6deg); box-shadow: 0 3px 8px rgba(0,0,0,.05), 0 26px 60px rgba(0,0,0,.12); display: grid; gap: 16px; }
+  .memo { background: var(--surface); max-width: 700px; border-radius: 10px; padding: 48px 52px 40px; box-shadow: 0 3px 8px rgba(0,0,0,.05), 0 26px 60px rgba(0,0,0,.12); display: grid; gap: 16px; }
   .memo p { font-size: 17px; }
   .memo p strong { color: var(--ink); font-weight: 600; }
   .memo .sigrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
@@ -200,7 +200,7 @@
   .facts .v { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .memo { transition: transform .6s var(--spring), box-shadow .4s ease; }
-    .memo:hover { transform: rotate(-.4deg) scale(1.015); }
+    .memo:hover { transform: translateY(-4px); }
   }
 
   .contact { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start; }
@@ -208,6 +208,9 @@
   .form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .submit-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .submit-note { font-size: 14px; color: var(--muted); }
+  /* a problem is named under its own field (HOLZMAN-522) */
+  .field-error { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--err); }
+  .field [aria-invalid="true"] { border-color: var(--err); }
   .privacy-note { font-size: 14px; color: var(--muted); }
   .aside { display: grid; gap: 14px; padding: 8px 4px; }
   .aside h3 { font-weight: 800; font-size: 22px; letter-spacing: -.02em; }
@@ -226,8 +229,9 @@
     .fit { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
-    .memo { padding: 34px 24px 28px; transform: rotate(-1deg); }
+    .memo { padding: 34px 24px 28px; }
     .form .two, .facts { grid-template-columns: 1fr; }
+    .fit .head { flex-direction: column; align-items: flex-start; gap: 8px; }
     .mq::before, .mq::after { width: 48px; }
   }
 </style>
@@ -240,13 +244,16 @@
     <nav class="dusk-nav" aria-label="Main">
       <a class="lockup" href="/" aria-label="Holzman AI &amp; Automations home"><img src="/logo-reverse.svg" alt="Holzman AI &amp; Automations" width="276" height="38"></a>
       <div class="links">
-        <a class="nav-lo" href="#how">How we work</a>
-        <a href="/examples">Examples</a>
-        <a href="/amazon-sellers">Amazon sellers</a>
-        <a class="nav-lo" href="#about">About</a>
-        <a href="/book">Book a call</a>
-        <a class="btn btn-white btn-sm nav-wide" href="#contact">Start a conversation</a>
         <a class="btn btn-white btn-sm nav-narrow" href="/book">Book a call</a>
+        <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>Menu</button>
+        <div class="nav-menu" id="site-menu">
+          <a class="nav-lo" href="#how">How we work</a>
+          <a href="/examples">Examples</a>
+          <a href="/amazon-sellers">Amazon sellers</a>
+          <a class="nav-lo" href="#about">About</a>
+          <a href="/book">Book a call</a>
+        </div>
+        <a class="btn btn-white btn-sm nav-wide" href="#contact">Start a conversation</a>
       </div>
     </nav>
   </div>
@@ -468,7 +475,7 @@
             <div class="field"><label for="company">Company</label><input id="company" name="company" type="text" placeholder="Your company" autocomplete="organization"></div>
             <div class="field"><label for="referrer">Who referred you?</label><input id="referrer" name="referrer" type="text" placeholder="(we'd love to thank them)"></div>
           </div>
-          <div class="field"><label for="message">What's the workflow?</label><textarea id="message" name="message" maxlength="5000" placeholder="A paragraph is plenty. What you're trying to automate, roughly how it works today, and what would be different if it ran itself."></textarea></div>
+          <div class="field"><label for="message">What's the workflow?</label><textarea id="message" name="message" maxlength="5000" required placeholder="A paragraph is plenty. What you're trying to automate, roughly how it works today, and what would be different if it ran itself."></textarea></div>
           <!-- Honeypot to reduce spam: hidden from people, bots fill it in -->
           <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="submit-row">
@@ -498,7 +505,7 @@
   </div>
 </footer>
 
-<script src="/dusk.js?v=2026-10-13" defer></script>
+<script src="/dusk.js?v=2026-12-08" defer></script>
 <script>
   // Contact form — posts to this site's own /api/contact (worker/index.js), which
   // emails the message to shmuel@holzman.ai. The page never navigates away.
@@ -507,9 +514,59 @@
   const submitBtn = form.querySelector('.submit-btn');
   const btnLabel = submitBtn.querySelector('.btn-label');
 
+  // Each field is checked here first, so a problem is named under its own field (HOLZMAN-522).
+  // The server checks the same three things (worker/index.js). The browser's own bubbles are
+  // turned off only when this script runs; the fields stay marked required for screen readers.
+  form.noValidate = true;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const checks = {
+    name: v => v ? '' : 'Please add your name.',
+    email: v => !v ? 'Please add your email address.' : EMAIL_RE.test(v) ? '' : 'Please check your email address.',
+    message: v => v ? '' : 'Please tell me a little about the workflow.'
+  };
+  function showError(input, msg) {
+    const id = input.id + '-error';
+    let el = document.getElementById(id);
+    if (!msg) {
+      if (el) el.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      return;
+    }
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'field-error';
+      el.id = id;
+      input.insertAdjacentElement('afterend', el);
+    }
+    el.textContent = msg;
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', id);
+  }
+  // Marks every field with a problem; returns the first one, or null when all is well.
+  function checkFields() {
+    let first = null;
+    Object.keys(checks).forEach(name => {
+      const input = form.elements[name];
+      const msg = checks[name](input.value.trim());
+      showError(input, msg);
+      if (msg && !first) first = input;
+    });
+    return first;
+  }
+  // A flagged field updates as the visitor types, and clears once it's right.
+  Object.keys(checks).forEach(name => {
+    const input = form.elements[name];
+    input.addEventListener('input', () => {
+      if (input.getAttribute('aria-invalid') === 'true') showError(input, checks[name](input.value.trim()));
+    });
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.elements.website && form.elements.website.value) return; // honeypot tripped
+    const bad = checkFields();
+    if (bad) { bad.focus(); return; }
     submitBtn.disabled = true;
     btnLabel.textContent = 'Sending…';
     try {
@@ -520,7 +577,9 @@
         body: data
       });
       if (res.status === 422) {
-        note.textContent = "Please check your name and email address.";
+        const again = checkFields();
+        if (again) again.focus();
+        note.textContent = "Please check your name, email address and workflow.";
         btnLabel.textContent = 'Try again';
         submitBtn.disabled = false;
         return;

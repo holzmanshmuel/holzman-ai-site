@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/dusk.css?v=2026-10-13b">
+<link rel="stylesheet" href="/dusk.css?v=2026-12-08">
 <style>
   /* legal page only; the system lives in /dusk.css */
   .dusk.mini .dusk-copy h1 { font-weight: 800; font-size: clamp(34px, 4.4vw, 48px); line-height: 1.08; letter-spacing: -.03em; }
@@ -52,13 +52,16 @@
     <nav class="dusk-nav" aria-label="Main">
       <a class="lockup" href="/" aria-label="Holzman AI &amp; Automations home"><img src="/logo-reverse.svg" alt="Holzman AI &amp; Automations" width="276" height="38"></a>
       <div class="links">
-        <a class="nav-lo" href="/#how">How we work</a>
-        <a href="/examples">Examples</a>
-        <a href="/amazon-sellers">Amazon sellers</a>
-        <a class="nav-lo" href="/#about">About</a>
-        <a href="/book">Book a call</a>
-        <a class="btn btn-white btn-sm nav-wide" href="/#contact">Start a conversation</a>
         <a class="btn btn-white btn-sm nav-narrow" href="/book">Book a call</a>
+        <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>Menu</button>
+        <div class="nav-menu" id="site-menu">
+          <a class="nav-lo" href="/#how">How we work</a>
+          <a href="/examples">Examples</a>
+          <a href="/amazon-sellers">Amazon sellers</a>
+          <a class="nav-lo" href="/#about">About</a>
+          <a href="/book">Book a call</a>
+        </div>
+        <a class="btn btn-white btn-sm nav-wide" href="/#contact">Start a conversation</a>
       </div>
     </nav>
   </div>
@@ -69,7 +72,7 @@
   <div class="wrap">
     <div class="dusk-copy">
       <h1>Privacy Policy</h1>
-      <p class="meta"><span>Holzman AI &amp; Automations</span><span>Last updated: October 8, 2026</span></p>
+      <p class="meta"><span>Holzman AI &amp; Automations</span><span>Last updated: December 8, 2026</span></p>
     </div>
   </div>
   <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 96C110 70 210 52 330 70S560 118 700 86S940 40 1080 66S1320 108 1440 78V190H0Z" fill="#6E6FC9" opacity=".55"/><path d="M0 128C150 100 290 106 420 124S650 156 820 122S1100 98 1260 120S1400 140 1440 132V190H0Z" fill="#A894D8" opacity=".7"/><path d="M0 158C200 140 420 148 640 164S1000 156 1200 146S1380 154 1440 150V190H0Z" fill="#F7F7F7"/></svg>
@@ -97,7 +100,7 @@
       <section>
         <h2><span class="n">03</span> Where it lives</h2>
         <p>
-          Form submissions are delivered to our email inbox. This site sets no cookies and runs no analytics or tracking scripts.
+          Form submissions are delivered to our email inbox. This site sets no cookies. We count visits with Cloudflare Web Analytics, which collects no personal data.
         </p>
       </section>
 
@@ -128,6 +131,6 @@
   </div>
 </footer>
 
-<script src="/dusk.js?v=2026-10-13" defer></script>
+<script src="/dusk.js?v=2026-12-08" defer></script>
 </body>
 </html>
