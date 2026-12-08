@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ABA Reports Demo</title>
+<meta name="description" content="Press Run to watch one morning: reports pulled on schedule, plain rules check them, each flag goes to its owner, the dashboard refreshes. Made-up data.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Holzman AI &amp; Automations">
+<meta property="og:url" content="https://holzman.ai/demo/aba-reports/">
+<meta property="og:title" content="ABA reports that run themselves: an interactive demo">
+<meta property="og:description" content="Press Run to watch one morning: reports pulled on schedule, plain rules check them, each flag goes to its owner, the dashboard refreshes. Made-up data.">
+<meta property="og:image" content="https://holzman.ai/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Holzman AI &amp; Automations — Custom automations. Streamlined operations.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="An interactive demo of a weekly reporting routine for an ABA therapy agency, running on made-up data. Press Run to watch reports get pulled on schedule, plain rules raise flags that go to the right person, and a KPI dashboard refresh itself. Tabs show the dashboard, each person's flags, the reports folder and rules you can change. Similar to an operations dashboard or a workflow automation demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operations tool an agency owner clicks through
+   IDEA the agency's Monday-morning control panel once the reports run themselves
+   PICTURE the run route: four stations that light up in turn, then the live tabs under it
+   COLOUR Dusk: #F7F7F7 ground, ink #111, blue #0070EA fills and #0062D1 text, tiles only as icons
+   TYPE Urbanist 800 for titles and figures, Inter for text, IBM Plex Mono for codes and times
+   LAYOUT laptop: title, then one wide app card (week + run, route, tabs); phone: stacked, route 2x2 */
+:root{color-scheme:light dark;--bg:light-dark(#F7F7F7,#0F1115);--surface:light-dark(#FFFFFF,#171A21);--panel:light-dark(#F0F0F1,#1F232C);--ink:light-dark(#111111,#F3F4F6);--body:light-dark(#4B4D53,#C9CCD3);--muted:light-dark(#66686F,#A0A4AD);--line:light-dark(#E6E6E8,#2C313C);--line2:light-dark(#EFEFF0,#252A34);--blue:#007AFF;--fill:#0070EA;--btext:light-dark(#0062D1,#7DB8FF);--b50:light-dark(#EAF3FF,#14243D);--b100:light-dark(#D6E8FF,#1F3A60);--ok:light-dark(#157A41,#6AD69A);--oks:light-dark(#E5F5EB,#123020);--warn:light-dark(#9A5600,#F2B661);--warns:light-dark(#FFF2DB,#33270F);--err:light-dark(#B42318,#FF9488);--errs:light-dark(#FDECEA,#3A1815);--e1:0 1px 2px rgba(17,17,17,.05),0 8px 24px rgba(17,17,17,.06);--display:"Urbanist","Helvetica Neue",Arial,sans-serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--spring:cubic-bezier(.34,1.56,.64,1)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F7F7F7;--surface:#FFFFFF;--panel:#F0F0F1;--ink:#111111;--body:#4B4D53;--muted:#66686F;--line:#E6E6E8;--line2:#EFEFF0;--btext:#0062D1;--b50:#EAF3FF;--b100:#D6E8FF;--ok:#157A41;--oks:#E5F5EB;--warn:#9A5600;--warns:#FFF2DB;--err:#B42318;--errs:#FDECEA}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--body);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.dusk{height:6px;background:linear-gradient(90deg,#22389A,#3B55C8 30%,#7479D8 58%,#BE97D2 80%,#EEB4AE)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{height:32px;width:auto;display:block}
+.lg-ink{fill:var(--ink)}
+.lg-mut{fill:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1.2 var(--mono);letter-spacing:.02em;padding:6px 11px;border-radius:999px;white-space:nowrap;background:var(--panel);color:var(--muted)}
+.chip.ok{background:var(--oks);color:var(--ok)}
+.chip.warn{background:var(--warns);color:var(--warn)}
+.chip.blue{background:var(--b50);color:var(--btext)}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 var(--display);letter-spacing:-.02em;color:var(--ink);margin:28px 0 0;text-wrap:balance;max-width:20ch}
+.lead{font-size:17px;margin:12px 0 0;max-width:62ch}
+.app{margin-top:24px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.wk{flex:none;font:500 14px/1 var(--sans);color:var(--body);background:var(--panel);border:1px solid transparent;border-radius:12px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
+.wk[aria-pressed=true]{background:var(--b50);color:var(--btext);border-color:var(--b100);font-weight:600}
+.wk i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.wk.ran i{background:var(--ok)}
+.wk small{font:500 12px/1 var(--mono);color:var(--muted)}
+.wk[aria-pressed=true] small{color:var(--btext)}
+.run{font:600 15px/1 var(--sans);background:var(--fill);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.run:disabled{opacity:.6;cursor:default}
+.run svg{width:16px;height:16px;fill:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 0 8px;position:relative}
+.st{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--panel);transition:background .6s}
+.st .tile{transition:opacity .6s}
+.st:not(.on) .tile{opacity:.4}
+.st:not(.on) b{color:var(--body)}
+.st.on{opacity:1;background:var(--surface);box-shadow:var(--e1)}
+.st.now{box-shadow:inset 0 0 0 2px var(--blue)}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.tile svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#007AFF}.t2{background:#1E9E46}.t3{background:#D97A00}.t4{background:#7A6AD6}
+.st b{display:block;font:800 17px/1.2 var(--display);color:var(--ink)}
+.st span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.st time{font:500 12px/1 var(--mono);color:var(--btext)}
+.prog{height:4px;margin:6px 0 0;background:var(--line);border-radius:4px;overflow:hidden}
+.prog div{height:100%;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(0);transition:transform 1.2s ease-out}
+.tabs{display:flex;gap:4px;padding:14px 0 0;overflow-x:auto}
+.tab{flex:none;font:600 15px/1 var(--sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tab em{font:500 12px/1 var(--mono);font-style:normal;background:var(--warns);color:var(--warn);border-radius:999px;padding:3px 7px}
+.pane{padding:20px 0;min-height:420px;border-top:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end}
+.k .l{grid-column:1/-1;font-size:14px;color:var(--body)}
+.k .v{font:800 clamp(30px,3.4vw,40px)/1 var(--display);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.k .v small{font-size:.55em;color:var(--muted);letter-spacing:0}
+.k .d{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.k .d b{font-weight:600}
+.up{color:var(--ok)}.dn{color:var(--err)}
+.k svg{width:96px;height:34px;overflow:visible}
+.k polyline{fill:none;stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.k circle{fill:var(--blue)}
+.sub{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 0 8px;flex-wrap:wrap}
+.sub h2{font:800 20px/1.2 var(--display);color:var(--ink);margin:0}
+.sub p{margin:0;font-size:13px;color:var(--muted)}
+.rows{border-top:1px solid var(--line2)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
+.row .w{color:var(--ink);font-size:15px}
+.row .o{font-size:13px;color:var(--muted)}
+.rowb{width:100%;grid-template-columns:minmax(0,1fr) auto auto;background:none;border:0;border-bottom:1px solid var(--line2);border-radius:0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:10px 4px}
+.rowb svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);font-weight:500}
+.ppl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
+.who{display:flex;flex-direction:column;gap:6px;align-self:start}
+.pb{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:500 15px/1.2 var(--sans);color:var(--body);background:var(--panel);border:1px solid transparent;border-radius:12px;padding:0 14px;min-height:48px;cursor:pointer}
+.pb[aria-pressed=true]{background:var(--b50);border-color:var(--b100);color:var(--btext);font-weight:600}
+.msg{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;background:var(--surface)}
+.mh{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.mh .tile{width:32px;height:32px;border-radius:10px}
+.mh .tile svg{width:18px;height:18px}
+.subj{font:800 19px/1.25 var(--display);color:var(--ink);margin:10px 0 2px}
+.chat{margin-bottom:14px}
+.bub{background:var(--panel);border-radius:16px 16px 16px 6px;padding:12px 16px;margin-top:10px}
+.grp{margin-top:12px}
+.grp h3{font:600 15px/1.3 var(--sans);color:var(--ink);margin:0 0 4px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line2)}
+.fl.done .w{text-decoration:line-through;color:var(--muted)}
+.fl .w{font-size:15px;color:var(--ink)}
+.fl .o{font-size:13px;color:var(--muted)}
+.mini{font:600 13px/1 var(--sans);color:var(--btext);background:var(--b50);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.fl.done .mini{background:var(--oks);color:var(--ok)}
+.note{font-size:13px;color:var(--muted);margin-top:8px;max-width:60ch}
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px}
+.day h2{font:600 13px/1 var(--mono);color:var(--muted);margin:14px 0 6px}
+.day:first-child h2{margin-top:0}
+.fb{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:var(--body);font:400 14px/1.3 var(--sans)}
+.fb[aria-pressed=true]{border-color:var(--b100);background:var(--b50)}
+.fb b{display:block;color:var(--ink);font-weight:600}
+.fb .tile{width:32px;height:32px;border-radius:10px}
+.fb .tile svg{width:18px;height:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line2);color:var(--ink);white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line2)}
+.rule .s{color:var(--ink);font-size:15px}
+.rule input[type=number]{width:4.6em;height:44px;font:500 16px/1 var(--mono);padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:0 4px}
+.rule select{font:400 15px/1 var(--sans);padding:0 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.sw{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:var(--fill)}
+.sw:checked::after{transform:translateX(18px)}
+.rule.off .s{color:var(--muted)}
+.swl{display:inline-grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}
+.fld{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.live{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:14px;color:var(--body);margin-top:-4px}
+.live b{color:var(--ink);font-weight:600}
+.live .was{color:var(--warn)}
+.lnk{font:600 14px/1 var(--sans);color:var(--btext);background:none;border:0;padding:0 4px;min-height:44px;cursor:pointer}
+.pv-in{display:none}
+.tab .sh{display:none}
+.empty{display:grid;place-items:center;text-align:center;min-height:320px;color:var(--muted)}
+.empty b{display:block;font:800 22px/1.2 var(--display);color:var(--ink);margin-bottom:6px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:14px;color:var(--muted)}
+.foot p{margin:0;max-width:64ch}
+.foot a{color:var(--btext)}
+.reset{font:500 14px/1 var(--sans);color:var(--btext);background:none;border:0;padding:0 8px;min-height:44px;cursor:pointer}
+.tourbtn{font:600 14px/1 var(--sans);color:var(--btext);background:var(--b50);border:0;border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.tring{position:absolute;z-index:40;border-radius:16px;box-shadow:0 0 0 3px var(--blue),0 0 0 100vmax rgba(17,17,17,.38);pointer-events:none}
+.tbub{position:absolute;z-index:41;width:min(360px,calc(100vw - 24px));background:var(--surface);color:var(--body);border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px;box-shadow:var(--e1)}
+.tbub.fixed{position:fixed;bottom:12px;left:12px;right:12px;width:auto;max-width:520px;margin:0 auto}
+.tbub .tn{font:500 12px/1 var(--mono);color:var(--btext);margin:0 0 8px}
+.tbub .tt{margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+.tbub .tb{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;flex-wrap:wrap}
+.tbub .tb .run{min-height:44px;padding:0 16px}
+.tbub .tb .sp{margin-right:auto}
+.tarr{position:absolute;width:16px;height:16px;background:var(--surface);border:1px solid var(--line);transform:rotate(45deg)}
+.tbub.below .tarr{top:-9px;border-right:0;border-bottom:0}
+.tbub.above .tarr{bottom:-9px;border-left:0;border-top:0}
+.tbub.fixed .tarr{display:none}
+@media (prefers-reduced-motion:no-preference){.tring{animation:tpulse 1.2s ease-in-out 3}}
+@keyframes tpulse{50%{box-shadow:0 0 0 7px var(--blue),0 0 0 100vmax rgba(17,17,17,.38)}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.run{transition:transform .45s var(--spring)}.run:hover:not(:disabled){transform:translateY(-1px) scale(1.02)}}
+@media (hover:hover) and (pointer:fine){.rowb:hover{background:var(--panel)}}
+@media (prefers-reduced-motion:reduce){.st,.st .tile,.prog div,.sw::after{transition:none}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ppl{grid-template-columns:minmax(0,1fr)}.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.pb{min-height:52px;padding:8px 12px;font-size:14px}.files{grid-template-columns:minmax(0,1fr)}.pv-in{display:block;background:var(--panel);border-radius:12px;padding:12px;margin:0 0 10px}.pv-side{display:none}}
+@media (max-width:600px){h1{margin-top:20px}.lead{font-size:15px;margin-top:8px}.app{margin-top:18px}.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible}.wk{justify-content:center;padding:0 8px;gap:6px}.route{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0 6px;gap:8px}.st{padding:10px;gap:8px}.st .tile{width:32px;height:32px}.st .tile svg{width:18px;height:18px}.st b{font-size:15px}.tabs{padding:10px 0 0;justify-content:space-between;gap:0}.tab{padding:0 8px;font-size:14px}.tab .lg{display:none}.tab .sh{display:inline}.pane{padding:16px 0}.prog{margin:4px 0 0}.k{padding:12px}.k svg{display:none}.rule{grid-template-columns:auto minmax(0,1fr)}.rule .fld{grid-column:2}.fld span{min-width:4.2em}.live{grid-column:1/-1;margin-top:0}.run{width:100%;justify-content:center}}
+</style></head>
+<body>
+<div class="dusk"></div>
+<div class="wrap">
+  <div class="top"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464.7 64" role="img" aria-label="Holzman AI &amp; Automations"><title>Holzman AI &amp; Automations</title><g><rect width="64" height="64" rx="18" fill="#007AFF"/><path d="M28.72 14.5H36.22V49.5H28.72V34.5H16.32V49.5H8.82V14.5H16.32V27H28.72Z" fill="#FFFFFF"/><path d="M44.48 49.5 43.8 46.9H40.84L40.18 49.5H37.82L40.75 38.68H44.04L46.97 49.5ZM42.39 40.93H42.27L41.21 45.02H43.45ZM48.21 49.5V47.78H50.53V40.4H48.21V38.68H55.18V40.4H52.86V47.78H55.18V49.5Z" fill="#FFFFFF"/><path transform="translate(40.25 14.50) scale(0.5208)" d="M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 16.8 7.2 12.9 0 12C7.2 11.1 11.1 7.2 12 0Z" fill="#FFFFFF"/></g><path d="M96.16 19H101.68V47H96.16V34.76H85.52V47H80V19H85.52V29.24H96.16ZM115.28 47.52Q112.52 47.52 110.25 46.1Q107.98 44.68 106.63 42.29Q105.28 39.9 105.28 37Q105.28 34.8 106.06 32.89Q106.84 30.98 108.21 29.53Q109.58 28.08 111.4 27.26Q113.22 26.44 115.28 26.44Q118.04 26.44 120.31 27.86Q122.58 29.28 123.93 31.68Q125.28 34.08 125.28 37Q125.28 39.18 124.5 41.08Q123.72 42.98 122.35 44.43Q120.98 45.88 119.17 46.7Q117.36 47.52 115.28 47.52ZM115.28 42Q116.56 42 117.57 41.31Q118.59 40.63 119.18 39.49Q119.76 38.35 119.76 37Q119.76 35.61 119.15 34.46Q118.54 33.31 117.52 32.64Q116.5 31.96 115.28 31.96Q114.02 31.96 113 32.66Q111.99 33.35 111.39 34.5Q110.8 35.65 110.8 37Q110.8 38.41 111.41 39.54Q112.03 40.67 113.05 41.34Q114.07 42 115.28 42ZM128.88 47V17H134.4V47ZM155.48 32.52 146.37 41.48H155.48V47H138.4V41.48L147.51 32.52H138.4V27H155.48ZM159.48 47V27H165V28.49Q166.01 27.53 167.35 26.98Q168.69 26.44 170.2 26.44Q172.24 26.44 173.95 27.38Q175.66 28.32 176.7 29.89Q177.76 28.32 179.46 27.38Q181.16 26.44 183.18 26.44Q185.35 26.44 187.13 27.5Q188.9 28.56 189.96 30.33Q191.02 32.11 191.02 34.28V47H185.5V35.8Q185.5 34.76 184.99 33.91Q184.48 33.06 183.64 32.55Q182.8 32.03 181.76 32.03Q180.72 32.03 179.87 32.54Q179.02 33.04 178.51 33.89Q178 34.74 178 35.8V47H172.48V35.8Q172.48 34.74 171.98 33.89Q171.48 33.04 170.63 32.54Q169.78 32.03 168.74 32.03Q167.72 32.03 166.87 32.55Q166.02 33.06 165.51 33.91Q165 34.76 165 35.8V47ZM209.69 27H215.21V47H209.68L209.42 44.91Q208.65 46.08 207.42 46.8Q206.2 47.52 204.56 47.52Q202.32 47.52 200.38 46.68Q198.43 45.84 196.95 44.36Q195.48 42.87 194.65 40.93Q193.82 38.98 193.82 36.75Q193.82 34.6 194.6 32.74Q195.39 30.87 196.8 29.46Q198.22 28.04 200.07 27.24Q201.93 26.44 204.05 26.44Q205.89 26.44 207.37 27.22Q208.85 28 209.95 29.19ZM204.41 42.22Q205.79 42.22 206.88 41.51Q207.98 40.81 208.62 39.63Q209.25 38.44 209.25 37Q209.25 35.55 208.62 34.36Q207.98 33.18 206.88 32.48Q205.78 31.78 204.41 31.78Q203.04 31.78 201.92 32.48Q200.8 33.18 200.14 34.37Q199.48 35.55 199.48 37Q199.48 38.45 200.15 39.63Q200.82 40.82 201.94 41.52Q203.06 42.22 204.41 42.22ZM237.8 34.28V47H232.28V35.79Q232.28 34.75 231.77 33.89Q231.26 33.04 230.41 32.53Q229.56 32.03 228.52 32.03Q227.48 32.03 226.62 32.53Q225.76 33.04 225.26 33.89Q224.76 34.75 224.76 35.79V47H219.24L219.22 27H224.74L224.76 28.49Q225.77 27.53 227.11 26.98Q228.45 26.44 229.96 26.44Q232.13 26.44 233.91 27.5Q235.68 28.56 236.74 30.33Q237.8 32.11 237.8 34.28Z" class="lg-ink"/><path d="M260.33 47 259.4 43.64H255.47L254.55 47H252.05L255.77 33.74H259.23L262.97 47ZM257.52 36.19H257.37L255.9 41.6H258.98ZM266.58 47V45.14H269.56V35.6H266.58V33.74H275.02V35.6H272.03V45.14H275.02V47ZM295.69 47.23Q294.8 47.23 294.12 46.92Q293.45 46.62 292.97 46.11Q292.5 45.59 292.26 44.91Q292.02 44.23 292.02 43.45Q292.02 42.31 292.57 41.36Q293.12 40.41 294.34 39.74Q293.73 38.94 293.42 38.27Q293.1 37.59 293.1 36.82Q293.1 36.09 293.38 35.49Q293.66 34.88 294.14 34.44Q294.62 34 295.29 33.76Q295.95 33.51 296.73 33.51Q297.42 33.51 297.99 33.7Q298.56 33.89 299 34.2Q299.45 34.52 299.75 34.93Q300.06 35.33 300.21 35.77L298.48 36.68Q298.27 36.08 297.81 35.72Q297.34 35.37 296.73 35.37Q296.07 35.37 295.67 35.77Q295.27 36.17 295.27 36.78V36.89Q295.27 37.18 295.35 37.42Q295.42 37.67 295.6 37.97Q295.78 38.28 296.07 38.66Q296.35 39.04 296.79 39.57L298.04 41.17L299.11 42.65H299.22Q299.28 42.31 299.32 41.91Q299.36 41.51 299.38 41.08Q299.41 40.65 299.42 40.25Q299.43 39.84 299.43 39.48H302.6V41.32H301.26Q301.14 42.02 300.98 42.68Q300.82 43.33 300.5 44.07L302.93 47H300.29L298.73 45.12H298.6Q298.42 46.09 297.66 46.66Q296.89 47.23 295.69 47.23ZM296.3 45.31Q296.85 45.31 297.3 45.1Q297.76 44.89 298.04 44.4L295.35 41.02Q294.74 41.51 294.53 42.07Q294.32 42.63 294.32 43.26V43.35Q294.32 44.3 294.85 44.81Q295.38 45.31 296.3 45.31ZM326.83 47 325.9 43.64H321.97L321.05 47H318.55L322.27 33.74H325.73L329.47 47ZM324.02 36.19H323.87L322.4 41.6H325.48ZM335.27 33.74V42Q335.27 42.74 335.31 43.33Q335.36 43.92 335.56 44.33Q335.76 44.74 336.17 44.97Q336.58 45.2 337.3 45.2Q338.02 45.2 338.43 44.97Q338.84 44.74 339.04 44.33Q339.24 43.92 339.28 43.33Q339.33 42.74 339.33 42V33.74H341.82V41.62Q341.82 43.03 341.65 44.07Q341.48 45.12 340.98 45.82Q340.49 46.52 339.61 46.88Q338.72 47.23 337.3 47.23Q335.87 47.23 334.99 46.88Q334.11 46.52 333.61 45.82Q333.12 45.12 332.95 44.07Q332.78 43.03 332.78 41.62V33.74ZM351.83 35.79V47H349.36V35.79H345.37V33.74H355.82V35.79ZM363.9 47.23Q362.61 47.23 361.66 46.76Q360.71 46.3 360.09 45.42Q359.47 44.55 359.18 43.28Q358.88 42 358.88 40.37Q358.88 38.75 359.18 37.47Q359.47 36.19 360.09 35.31Q360.71 34.44 361.66 33.98Q362.61 33.51 363.9 33.51Q366.48 33.51 367.7 35.31Q368.91 37.12 368.91 40.37Q368.91 43.62 367.7 45.42Q366.48 47.23 363.9 47.23ZM363.9 45.2Q364.56 45.2 365.02 44.94Q365.48 44.68 365.75 44.21Q366.03 43.73 366.15 43.04Q366.27 42.34 366.27 41.49V39.23Q366.27 37.52 365.75 36.53Q365.23 35.54 363.9 35.54Q362.57 35.54 362.05 36.53Q361.52 37.52 361.52 39.23V41.51Q361.52 43.22 362.05 44.21Q362.57 45.2 363.9 45.2ZM379.82 40.86 379.93 37.02H379.76L377.2 43.85L374.63 37.02H374.46L374.58 40.86V47H372.41V33.74H375.37L377.22 38.62H377.35L379.21 33.74H381.99V47H379.82ZM393.33 47 392.4 43.64H388.47L387.55 47H385.05L388.77 33.74H392.23L395.97 47ZM390.52 36.19H390.37L388.9 41.6H391.98ZM405.03 35.79V47H402.56V35.79H398.57V33.74H409.02V35.79ZM412.88 47V45.14H415.86V35.6H412.88V33.74H421.32V35.6H418.33V45.14H421.32V47ZM430.4 47.23Q429.11 47.23 428.16 46.76Q427.21 46.3 426.59 45.42Q425.97 44.55 425.68 43.28Q425.38 42 425.38 40.37Q425.38 38.75 425.68 37.47Q425.97 36.19 426.59 35.31Q427.21 34.44 428.16 33.98Q429.11 33.51 430.4 33.51Q432.98 33.51 434.2 35.31Q435.41 37.12 435.41 40.37Q435.41 43.62 434.2 45.42Q432.98 47.23 430.4 47.23ZM430.4 45.2Q431.06 45.2 431.52 44.94Q431.98 44.68 432.25 44.21Q432.53 43.73 432.65 43.04Q432.77 42.34 432.77 41.49V39.23Q432.77 37.52 432.25 36.53Q431.73 35.54 430.4 35.54Q429.07 35.54 428.55 36.53Q428.02 37.52 428.02 39.23V41.51Q428.02 43.22 428.55 44.21Q429.07 45.2 430.4 45.2ZM441.59 37.48H441.4V47H439.27V33.74H442.33L445.81 43.26H446V33.74H448.13V47H445.07ZM456.85 47.23Q455.14 47.23 453.93 46.64Q452.72 46.05 451.96 45.08L453.46 43.52Q454.21 44.38 455.07 44.79Q455.93 45.2 456.92 45.2Q458.06 45.2 458.67 44.68Q459.28 44.17 459.28 43.2Q459.28 42.4 458.82 41.99Q458.37 41.59 457.28 41.41L455.88 41.19Q454.03 40.86 453.26 39.85Q452.48 38.83 452.48 37.44Q452.48 35.54 453.71 34.53Q454.95 33.51 457.13 33.51Q458.69 33.51 459.82 34Q460.95 34.5 461.63 35.35L460.17 36.91Q459.64 36.28 458.9 35.91Q458.16 35.54 457.15 35.54Q454.98 35.54 454.98 37.33Q454.98 38.09 455.44 38.49Q455.9 38.89 457 39.08L458.39 39.32Q460.11 39.65 460.95 40.6Q461.79 41.55 461.79 43.03Q461.79 43.96 461.46 44.73Q461.14 45.5 460.51 46.06Q459.89 46.62 458.97 46.92Q458.04 47.23 456.85 47.23Z" class="lg-mut" fill-opacity="1"/></svg>
+<div class="topr"><span class="chip">Example · made-up data</span><button class="tourbtn" id="tourbtn" type="button">Take the tour</button></div></div>
+  <h1>Monday's reports, run by themselves</h1>
+  <p class="lead">Press Run to watch one morning: the reports are pulled on schedule, plain rules check them, each flag goes to the person who owns it, and the dashboard refreshes. Then change a rule and see what it would catch.</p>
+
+  <section class="app" aria-label="Reports demo">
+    <div class="bar">
+      <div class="weeks" id="weeks" role="group" aria-label="Choose a Monday"></div>
+      <button class="run" id="run" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span id="runl">Run</span></button>
+    </div>
+    <div class="route" id="route" aria-live="polite"></div>
+    <div class="prog"><div id="prog"></div></div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" id="t-dash" data-t="dash">Dashboard</button>
+      <button class="tab" role="tab" id="t-flags" data-t="flags"><span class="lg">Flags by person</span><span class="sh">Flags</span> <em id="fc"></em></button>
+      <button class="tab" role="tab" id="t-files" data-t="files"><span class="lg">Reports folder</span><span class="sh">Reports</span></button>
+      <button class="tab" role="tab" id="t-rules" data-t="rules">Rules</button>
+    </div>
+    <div class="pane" id="pane" role="tabpanel"></div>
+  </section>
+  <div class="tring" id="tring" hidden></div>
+  <div class="tbub" id="tbub" role="dialog" aria-modal="false" aria-labelledby="tt" hidden><span class="tarr" id="tarr"></span><p class="tn" id="tn"></p><p class="tt" id="tt" aria-live="polite"></p><div class="tb"><button type="button" class="lnk sp" id="tskip">Skip tour</button><button type="button" class="lnk" id="tback">Back</button><button type="button" class="run" id="tnext">Next</button></div></div>
+
+  <div class="foot">
+    <p>Made-up data: codes stand in for clients and staff. A real setup uses the agency's own reports, rules and people, and runs inside the agency's own accounts. Plain rules do the checking; no AI reads the reports.</p>
+    <div><button class="reset" id="reset" type="button">Reset demo</button> · <a href="https://holzman.ai">holzman.ai</a></div>
+  </div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,a,b)=>n===1?a:b;
+const H=36e5,DAY=864e5,D0=Date.UTC(2026,10,23);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fd=t=>{const d=new Date(t);return WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const wt=w=>D0+w*7*DAY+7*H;
+const WS=[-1,0,1,2];
+const rng=seed=>{let s=Math.floor(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647};
+const hs=n=>{n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);n^=n>>>16;return(n>>>0)%2147483646+1};
+const r0=rng(20261207);
+const RBTS=Array.from({length:18},(_,i)=>'RBT-'+String(i+1).padStart(2,'0'));
+const CL=Array.from({length:60},(_,i)=>{
+  const hi=[7,23,41].includes(i);
+  return{id:'C-'+(1003+i*17+Math.floor(r0()*9)),start:i>=57?i-56:-1,end:(i===12||i===30)?1:99,
+    appr:120+20*Math.floor(r0()*14),endDay:D0-3*DAY+Math.floor(r0()*175)*DAY,
+    lead:r0()<.68?12+Math.floor(r0()*30):Math.floor(r0()*9),u:.74+r0()*.3,per:3+Math.floor(r0()*5),
+    canc:hi?.45+r0()*.15:.02+r0()*.08,rbt:RBTS[Math.floor(r0()*18)]};
+});
+const FIX={0:{id:'C-0983',appr:320,endDay:Date.UTC(2027,0,6),lead:2,u:1.125},2:{id:'C-1047',appr:240,endDay:Date.UTC(2026,11,28),lead:3,u:1},6:{id:'C-1112',appr:120,endDay:Date.UTC(2027,0,4),lead:1,u:.95}};
+Object.keys(FIX).forEach(i=>Object.assign(CL[i],FIX[i]));
+CL.forEach(c=>{if(c.id==='C-1887')c.lead=40});
+const RB=RBTS.map((id,i)=>{const r=rng(hs(9e5+i*31));const base=i===3?3.6+r()*.8:i===14?4.1+r()*.5:5.6+r()*3.3;return{id,base,direct:52+Math.floor(r()*80)}});
+const act=(c,w)=>c.start<=w&&w<=c.end;
+const auth=(c,t)=>{let e=c.endDay;while(e<t)e+=182*DAY;const f=Math.min(1,Math.max(0,(t-(e-182*DAY))/(182*DAY)));return{e,f,filed:t>=e-c.lead*DAY}};
+const used=(c,ci,w,a)=>{const r=rng(7e5+ci*13+w+50);return Math.min(c.appr,Math.round(c.appr*a.f*(c.u+r()*.06-.03)))};
+const SC={};
+const sess=(c,ci,w)=>{const k=ci+'_'+w;if(SC[k])return SC[k];const r=rng(1e5+ci*97+(w+5)*7919);const out=[];const mon=wt(w)-7*H-7*DAY;
+  for(let j=0;j<c.per;j++){const day=Math.min(5,Math.floor(j*6/c.per));const t=mon+day*DAY+(9+Math.floor(r()*8))*H;const cx=r()<c.canc;const x=r();
+    const delay=x<.8?2+x*20:x<.94?20+(x-.8)*190:50+(x-.94)*1500;const alt=r()<.15;const other=RBTS[Math.floor(r()*18)];
+    out.push({id:'S-'+(30000+ci*40+(w+1)*8+j),t,cx,delay,h:2+Math.floor(r()*2),rbt:alt?other:c.rbt,cid:c.id})}
+  return SC[k]=out};
+const sup=(b,w)=>{const r=rng(hs(9.5e5+RBTS.indexOf(b.id)*7+w+3));return Math.round((b.base+r()*.6-.3)*10)/10};
+const OWN=['Clinical Director','Billing','Scheduling','Office manager'];
+const CH=['Email','Microsoft Teams','Google Chat'];
+const RULES=[
+  {k:'auth',on:true,n:30,min:7,max:90,owner:'Clinical Director',ch:'Email',pre:'Authorization ends within',post:'days, no re-authorization filed'},
+  {k:'notes',on:true,n:48,min:24,max:120,owner:'Billing',ch:'Microsoft Teams',pre:'Session note unsigned for over',post:'hours'},
+  {k:'canc',on:true,n:3,min:2,max:4,owner:'Scheduling',ch:'Google Chat',pre:'Client cancelled',post:'or more of their last 4 sessions'},
+  {k:'sup',on:true,n:5,min:1,max:10,owner:'Clinical Director',ch:'Email',pre:'RBT supervision under',post:'% of direct hours this month'}];
+const DEF=JSON.parse(JSON.stringify(RULES));
+const RU=k=>RULES.find(r=>r.k===k);
+const head=(k,n)=>{const r=RU(k);return k==='auth'?`${n} ${pl(n,'authorization ends','authorizations end')} in the next ${r.n} days`:k==='notes'?`${n} session ${pl(n,'note','notes')} unsigned for over ${r.n} hours`:k==='canc'?`${n} ${pl(n,'client','clients')} cancelled ${r.n}+ of their last 4 sessions`:`${n} ${pl(n,'RBT','RBTs')} under ${r.n}% supervision this month`};
+const why={auth:'No re-authorization on file yet.',notes:"These sessions can't be billed until the note is signed.",canc:'Worth a call to the family this week.',sup:'Supervision has to reach the monthly minimum.'};
+
+const flagsFor=w=>{const T=wt(w),F=[];
+  CL.forEach((c,ci)=>{if(!act(c,w))return;const a=auth(c,T);
+    if(RU('auth').on){const left=(a.e-T)/DAY;if(left>=0&&left<=RU('auth').n&&!a.filed)F.push({r:'auth',s:a.e,key:'a'+c.id+w,c:c.id,w2:'ends '+fd(a.e),o:used(c,ci,w,a)+' / '+c.appr+' h used'})}
+    const last=sess(c,ci,w);
+    if(RU('notes').on)last.forEach(s=>{const el=(T-s.t)/H;if(!s.cx&&el>RU('notes').n&&s.delay>el)F.push({r:'notes',s:s.t,key:'n'+s.id,c:s.id,w2:s.rbt,o:c.id+' · session '+fd(s.t)+' · '+Math.floor(el)+' h ago'})});
+    if(RU('canc').on){const all=sess(c,ci,w-1).concat(last).filter(s=>s.t<T).slice(-4);const n=all.filter(s=>s.cx).length;if(n>=RU('canc').n)F.push({r:'canc',key:'c'+c.id+w,c:c.id,o:n+' of last 4 sessions cancelled'})}
+  });
+  if(RU('sup').on)RB.forEach(b=>{const p=sup(b,w);if(p<RU('sup').n)F.push({r:'sup',key:'s'+b.id+w,c:b.id,o:p.toFixed(1)+'% supervised so far this month'})});
+  const ORD=['auth','notes','canc','sup'];
+  return F.sort((x,y)=>ORD.indexOf(x.r)-ORD.indexOf(y.r)||(x.s||0)-(y.s||0))};
+const kpis=w=>{const T=wt(w);let n=0,u=0,e=0,sch=0,cx=0,done=0,in48=0,due=0;
+  CL.forEach((c,ci)=>{if(!act(c,w))return;n++;const a=auth(c,T);u+=used(c,ci,w,a);e+=c.appr*a.f;
+    const left=(a.e-T)/DAY;if(left>=0&&left<=RU('auth').n&&!a.filed)due++;
+    sess(c,ci,w).forEach(s=>{sch++;if(s.cx)cx++;else{done++;if(s.delay<=48)in48++}})});
+  return{act:n,util:Math.round(u/e*100),n48:Math.round(in48/done*100),canc:Math.round(cx/sch*1000)/10,sup:RB.filter(b=>sup(b,w)<RU('sup').n).length,due}};
+const FILES=w=>{const T=wt(w),L=[{k:'sess',name:'Sessions, week of '+fd(T-7*H-7*DAY),sched:'Weekly',min:0}];
+  L.push({k:'notes',name:'Session notes status',sched:'Weekly',min:0});
+  if(w%2===0)L.push({k:'auth',name:'Authorizations, all active',sched:'Every 2 weeks',min:1});
+  if(new Date(T).getUTCDate()<=7)L.push({k:'sup',name:'RBT supervision, '+MON[new Date(T-DAY*8).getUTCMonth()],sched:'Monthly',min:1});
+  return L};
+
+const S={w:2,ran:new Set([-1,0,1]),tab:'dash',who:'Clinical Director',file:null,done:new Set(),stage:4,busy:false};
+const TR={on:false,i:0};
+const ICON={pull:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',rule:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8"/>',send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'};
+const ic=(k,t)=>`<span class="tile ${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg></span>`;
+
+const renderWeeks=()=>{$('#weeks').innerHTML=WS.map(w=>`<button type="button" class="wk${S.ran.has(w)?' ran':''}" data-w="${w}" aria-pressed="${S.w===w}"><i></i>${fd(wt(w))}${S.ran.has(w)?'':'<small>not run</small>'}</button>`).join('');
+  $('#runl').textContent=S.busy?'Running…':S.ran.has(S.w)?'Run again':'Run '+fd(wt(S.w))+', 7:00 AM';$('#run').disabled=S.busy};
+const renderRoute=()=>{const ran=S.ran.has(S.w)||S.busy,F=ran?flagsFor(S.w):[],ppl=new Set(F.map(f=>RU(f.r).owner)),fl=FILES(S.w);
+  const st=[['pull','t1','Pull reports',fl.length+' '+pl(fl.length,'report','reports')+' from the practice system'],['rule','t2','Check rules',RULES.filter(r=>r.on).length+' rules · '+F.length+' '+pl(F.length,'flag','flags')],['send','t3','Send flags','to '+ppl.size+' '+pl(ppl.size,'person','people')],['dash','t4','Refresh dashboard','6 numbers updated']];
+  $('#route').innerHTML=st.map((s,i)=>{const on=ran&&S.stage>i,now=S.busy&&S.stage===i+1;return`<div class="st${on?' on':''}${now?' now':''}">${ic(s[0],s[1])}<div><b>${s[2]}</b><span>${on?esc(s[3]):i===0&&!ran?'Due '+fd(wt(S.w))+', 7:00 AM':'Not yet'}</span>${on?`<time>7:0${i} AM</time>`:''}</div></div>`}).join('');
+  $('#prog').style.transform='scaleX('+(ran?S.stage/4:0)+')'};
+const emptyP=()=>S.busy?`<div class="empty"><div><b>Running ${esc(fd(wt(S.w)))}, 7:00 AM</b>Pulling the reports and checking the rules…</div></div>`:(()=>{const prev=[...S.ran].filter(w=>w<S.w).sort((a,b)=>b-a)[0];return`<div class="empty"><div><b>${esc(fd(wt(S.w)))} hasn't run yet</b>Press Run to pull this week's reports.${prev===undefined?'':`<br><button type="button" class="lnk" data-goweek="${prev}">Or open ${esc(fd(wt(prev)))}, which already ran</button>`}</div></div>`})();
+const spark=(vals,floor)=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.max(...vals),mid=(mn+mx)/2,rg=Math.max(mx-mn,floor||1);const pts=vals.map((v,i)=>[i/(vals.length-1)*96,17-(v-mid)/rg*26]);const l=pts[pts.length-1];return`<svg viewBox="0 0 96 34" aria-hidden="true"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle cx="${l[0].toFixed(1)}" cy="${l[1].toFixed(1)}" r="3"/></svg>`};
+const CHEV='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+const dash=()=>{if(!S.ran.has(S.w))return emptyP();const hist=[];for(let w=WS[0];w<=S.w;w++)if(S.ran.has(w))hist.push(kpis(w));const k=hist[hist.length-1],p=hist.length>1?hist[hist.length-2]:null;
+  const T=[['act','Active clients','',1,'this week',6],['util','Authorization utilization','%',1,'points vs last week',8],['n48','Notes signed within 48 h','%',1,'points vs last week',8],['canc','Session cancellation rate','%',-1,'points vs last week',3],['sup','RBTs under '+RU('sup').n+'% supervision','',-1,'vs last week',3],['due','Authorizations ending in '+RU('auth').n+' days, no re-auth filed','',-1,'vs last week',3]];
+  const tiles=T.map(([key,l,u,good,tail,fl])=>{let d='';if(p){const dv=Math.round((k[key]-p[key])*10)/10;const cls=dv===0?'':(dv>0)===(good>0)?'up':'dn';d=`<b class="${cls}">${dv>0?'+':''}${dv}</b> ${Math.abs(dv)===1?tail.replace('points','point'):tail}`}else d='first week shown';
+    return`<div class="k"><div class="l">${esc(l)}</div><div class="v">${k[key]}${u?'<small>'+u+'</small>':''}</div>${spark(hist.map(h=>h[key]),fl)}<div class="d">${d}</div></div>`}).join('');
+  const F=flagsFor(S.w),open=F.filter(f=>!S.done.has(f.key));
+  const by=RULES.filter(r=>r.on).map(r=>{const all=F.filter(f=>f.r===r.k),o=all.filter(f=>!S.done.has(f.key)).length;return all.length?`<button type="button" class="row rowb" data-own="${esc(r.owner)}" aria-label="${esc(head(r.k,all.length))}, ${o?o+' open':'all done'}. Open ${esc(r.owner)}'s flags"><div><div class="w">${esc(head(r.k,all.length))}</div><div class="o">Sent to ${esc(r.owner)} by ${esc(r.ch)} · 7:02 AM</div></div><span class="chip ${o?'blue':'ok'}">${o?o+' open':'All done'}</span>${CHEV}</button>`:''}).join('');
+  return`<div class="kpis">${tiles}</div><div class="sub"><h2>Open flags</h2><p>${open.length} of ${F.length} still open · updated ${esc(fd(wt(S.w)))}, 7:03 AM</p></div><div class="rows">${by||'<div class="row"><div class="w">No flags this morning.</div></div>'}</div>`};
+const flags=()=>{if(!S.ran.has(S.w))return emptyP();const F=flagsFor(S.w);
+  const cnt=o=>F.filter(f=>RU(f.r).owner===o&&!S.done.has(f.key)).length;
+  const left=OWN.map(o=>`<button type="button" class="pb" data-who="${esc(o)}" aria-pressed="${S.who===o}"><span>${esc(o)}</span><span class="chip ${cnt(o)?'warn':''}">${cnt(o)||'none'}</span></button>`).join('');
+  const mine=RULES.filter(r=>r.on&&r.owner===S.who);const chans=[...new Set(mine.map(r=>r.ch))];
+  const row=f=>`<div class="fl${S.done.has(f.key)?' done':''}"><div><div class="w"><span class="mono">${esc(f.c)}</span>${f.w2?' · '+esc(f.w2):''}</div><div class="o">${esc(f.o)}</div></div><button type="button" class="mini" data-k="${esc(f.key)}">${S.done.has(f.key)?'Done':'Mark done'}</button></div>`;
+  const grp=r=>{const L=F.filter(f=>f.r===r.k);return L.length?`<div class="grp"><h3>${esc(head(r.k,L.length))}</h3>${L.map(row).join('')}<div class="note">${esc(why[r.k])}</div></div>`:''};
+  const blocks=chans.map(ch=>{const rs=mine.filter(r=>r.ch===ch),body=rs.map(grp).join(''),n=rs.reduce((a,r)=>a+F.filter(f=>f.r===r.k).length,0);if(!n)return'';
+    return ch==='Email'?`<div class="msg"><div class="mh">${ic('mail','t4')}<span>Email to <b>${esc(S.who)}</b> · from Reports automation · <span class="mono">${esc(fd(wt(S.w)))} 7:02 AM</span></span></div><p class="subj">${n} ${pl(n,'item needs','items need')} you this morning</p>${body}</div>`
+      :`<div class="chat"><div class="mh">${ic('chat','t3')}<span>${esc(ch)}, to <b>${esc(S.who)}</b> · Reports bot · <span class="mono">7:02 AM</span></span></div><div class="bub">${body}</div></div>`}).join('');
+  return`<div class="ppl"><div class="who" role="group" aria-label="Choose a person">${left}</div><div>${blocks||`<div class="empty"><div><b>Nothing for ${esc(S.who)} today</b>Each person only gets the flags they own. Change who owns a rule in Rules.</div></div>`}</div></div>`};
+const preview=(f,w)=>{const T=wt(w);let h='',rows=[];
+  if(f.k==='sess'||f.k==='notes'){CL.forEach((c,ci)=>{if(act(c,w))sess(c,ci,w).forEach(s=>rows.push(s))});rows.sort((a,b)=>a.t-b.t);
+    if(f.k==='sess'){h='<tr><th>Session</th><th>Client</th><th>RBT</th><th>Date</th><th>Hours</th><th>Status</th></tr>';return{h,n:rows.length,b:rows.slice(0,8).map(s=>`<tr><td class="mono">${s.id}</td><td class="mono">${s.cid}</td><td class="mono">${s.rbt}</td><td>${fd(s.t)}</td><td class="n">${s.cx?0:s.h}</td><td>${s.cx?'Cancelled':'Done'}</td></tr>`).join('')}}
+    rows=rows.filter(s=>!s.cx);h='<tr><th>Session</th><th>RBT</th><th>Date</th><th>Note</th></tr>';
+    return{h,n:rows.length,b:rows.slice(-8).map(s=>{const el=(T-s.t)/H;return`<tr><td class="mono">${s.id}</td><td class="mono">${s.rbt}</td><td>${fd(s.t)}</td><td>${s.delay>el?'Unsigned':'Signed after '+Math.round(s.delay)+' h'}</td></tr>`}).join('')}}
+  if(f.k==='auth'){CL.forEach((c,ci)=>{if(act(c,w)){const a=auth(c,T);rows.push({c,a,u:used(c,ci,w,a)})}});rows.sort((x,y)=>x.a.e-y.a.e);h='<tr><th>Client</th><th>Ends</th><th>Used / approved</th><th>Re-auth filed</th></tr>';
+    return{h,n:rows.length,b:rows.slice(0,8).map(r=>`<tr><td class="mono">${r.c.id}</td><td>${fd(r.a.e)}</td><td class="n mono">${r.u} / ${r.c.appr} h</td><td>${r.a.filed?'Yes':'Not yet'}</td></tr>`).join('')}}
+  h='<tr><th>RBT</th><th>Direct h</th><th>Supervised h</th><th>Share</th></tr>';
+  return{h,n:RB.length,b:RB.map(b=>{const p=sup(b,w);return`<tr><td class="mono">${b.id}</td><td class="n">${b.direct}</td><td class="n">${(b.direct*p/100).toFixed(1)}</td><td class="n">${p.toFixed(1)}%</td></tr>`}).slice(0,8).join('')}};
+const files=()=>{const ws=[...S.ran].filter(w=>w<=S.w).sort((a,b)=>b-a);if(!ws.length)return emptyP();
+  if(!S.file||!ws.includes(S.file.w))S.file={w:ws[0],i:0};
+  const f=FILES(S.file.w)[S.file.i],p=preview(f,S.file.w);
+  const pv=`<div class="sub" style="margin-top:0"><h2>${esc(f.name)}</h2><p>${p.n} rows · first 8 shown</p></div><div class="scroll"><table><thead>${p.h}</thead><tbody>${p.b}</tbody></table></div><p class="note">The export lands on schedule; nobody logs in to pull it.</p>`;
+  const list=ws.map(w=>`<div class="day"><h2>${esc(fd(wt(w)))}</h2>${FILES(w).map((f,i)=>{const sel=S.file.w===w&&S.file.i===i;return`<button type="button" class="fb" data-fw="${w}" data-fi="${i}" aria-pressed="${sel}">${ic('file',f.sched==='Weekly'?'t1':f.sched==='Monthly'?'t4':'t2')}<span><b>${esc(f.name)}</b>Pulled 7:0${f.min} AM · saved to the reports folder</span><span class="chip">${esc(f.sched)}</span></button>${sel?`<div class="pv-in">${pv}</div>`:''}`}).join('')}</div>`).join('');
+  return`<div class="files"><div>${list}${S.ran.has(S.w)?'':`<p class="note">${esc(fd(wt(S.w)))} hasn't run yet, so its files aren't here.</p>`}</div><div class="pv-side">${pv}</div></div>`};
+const cnt=(k,w,cfg)=>{const r=RU(k),sv={on:r.on,n:r.n};Object.assign(r,cfg);const n=flagsFor(w).filter(f=>f.r===k).length;Object.assign(r,sv);return n};
+const live=i=>{const r=RULES[i],w=S.w,ran=S.ran.has(w),day=esc(fd(wt(w))),now=cnt(r.k,w,{on:true}),was=cnt(r.k,w,{on:true,n:DEF[i].n});
+  if(!r.on)return`<span>Off: nothing is sent. Turned on, it would catch <b>${now}</b> on ${day}.</span>`;
+  return`<span>${day}: ${ran?'catches':'would catch'} <b>${now}</b>${now!==was?` <span class="was">(was ${was})</span>`:''} · goes to ${esc(r.owner)} by ${esc(r.ch)}</span>${ran&&now?`<button type="button" class="lnk" data-own="${esc(r.owner)}">See flags</button>`:''}`};
+const rules=()=>`<p class="note" style="margin-top:0">These are plain checks you approve. Change one and every Monday above is checked again, so you can see what it would have caught.</p>`+RULES.map((r,i)=>`<div class="rule${r.on?'':' off'}"><label class="swl" for="on${i}"><input type="checkbox" class="sw" id="on${i}" data-i="${i}" ${r.on?'checked':''} aria-label="Rule on or off"></label><label class="s" for="n${i}">${esc(r.pre)}<input type="number" id="n${i}" data-i="${i}" min="${r.min}" max="${r.max}" value="${r.n}" inputmode="numeric">${esc(r.post)}</label><label class="fld"><span>Goes to</span><select id="o${i}" data-i="${i}" data-f="owner">${OWN.map(o=>`<option${o===r.owner?' selected':''}>${esc(o)}</option>`).join('')}</select></label><label class="fld"><span>by</span><select id="c${i}" data-i="${i}" data-f="ch">${CH.map(o=>`<option${o===r.ch?' selected':''}>${esc(o)}</option>`).join('')}</select></label><div class="live" id="lv${i}" aria-live="polite">${live(i)}</div></div>`).join('');
+const P={dash,flags,files,rules};
+const render=()=>{renderWeeks();renderRoute();
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  badge();$('#pane').setAttribute('aria-labelledby','t-'+S.tab);$('#pane').innerHTML=P[S.tab]();if(TR.on)requestAnimationFrame(tourPlace)};
+const badge=()=>{const open=S.ran.has(S.w)?flagsFor(S.w).filter(f=>!S.done.has(f.key)).length:0;$('#fc').textContent=open||'';$('#fc').style.display=open?'':'none'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const showTabs=()=>{const t=$('#tabs').getBoundingClientRect().top;if(t<0||t>innerHeight*.6)$('#tabs').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})};
+const run=()=>{if(S.busy)return;S.busy=true;S.stage=0;S.ran.delete(S.w);render();
+  const step=()=>{S.stage++;if(S.stage>=4){S.busy=false;S.ran.add(S.w);S.stage=4;render();if(TR.on)tourSync();else showTabs();return}renderRoute();tourSync();setTimeout(step,reduce?0:1500)};
+  setTimeout(step,reduce?0:700)};
+$('#run').addEventListener('click',run);
+$('#weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||S.busy)return;S.w=+b.dataset.w;S.stage=4;render()});
+const HN={dash:'dashboard',flags:'flags',files:'reports-folder',rules:'rules'};
+const fromHash=()=>{const k=Object.keys(HN).find(k=>'#'+HN[k]===location.hash);if(k&&k!==S.tab){S.tab=k;render()}};
+const setTab=t=>{S.tab=t;try{history.replaceState(null,'','#'+HN[t])}catch(_){}render()};
+addEventListener('hashchange',fromHash);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;setTab(b.dataset.t)});
+$('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ts=[...document.querySelectorAll('.tab')],i=ts.findIndex(t=>t.dataset.t===S.tab),n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];setTab(n.dataset.t);n.focus()});
+$('#pane').addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-who]')){S.who=b.dataset.who;render();return}
+  if(b=t.closest('[data-own]')){S.who=b.dataset.own;setTab('flags');if(TR.on&&TR.i===4){TR.i=5;tourShow()}else showTabs();return}
+  if(b=t.closest('[data-goweek]')){S.w=+b.dataset.goweek;render();return}
+  if(b=t.closest('.mini')){const k=b.dataset.k;S.done.has(k)?S.done.delete(k):S.done.add(k);render();return}
+  if(b=t.closest('.fb')){S.file={w:+b.dataset.fw,i:+b.dataset.fi};render();const pin=$('.pv-in'),sb=$('.fb[aria-pressed=true]');
+    if(pin&&pin.offsetParent&&sb){const r=sb.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)sb.scrollIntoView({block:'start'});sb.focus({preventScroll:true})}}});
+const refresh=()=>{renderRoute();badge();RULES.forEach((_,i)=>{const el=document.getElementById('lv'+i);if(el)el.innerHTML=live(i)})};
+$('#pane').addEventListener('input',e=>{const t=e.target;if(t.type!=='number')return;const r=RULES[+t.dataset.i],v=Math.round(+t.value);if(t.value===''||!Number.isFinite(v)||v<r.min||v>r.max)return;r.n=v;refresh()});
+$('#pane').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(Number.isNaN(i))return;const r=RULES[i];
+  if(t.classList.contains('sw')){r.on=t.checked;t.closest('.rule').classList.toggle('off',!r.on)}else if(t.type==='number'){const v=Math.round(+t.value);r.n=Math.min(r.max,Math.max(r.min,Number.isFinite(v)?v:r.n));t.value=r.n}else r[t.dataset.f]=t.value;
+  refresh()});
+const resetDemo=()=>{RULES.forEach((r,i)=>Object.assign(r,DEF[i]));S.w=2;S.ran=new Set([-1,0,1]);S.tab='dash';S.who='Clinical Director';S.file=null;S.done.clear();S.stage=4;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}render()};
+$('#reset').addEventListener('click',()=>{if(S.busy)return;tourEnd();resetDemo()});
+fromHash();render();
+const STEPS=[
+ {sel:'#weeks',t:"Four Monday mornings. Mon 7 Dec hasn't run yet; the other three already have."},
+ {sel:'#run',t:"Press Run to watch Monday morning at 7:00 happen by itself.",next:'Run it',act:()=>{run();TR.i++;tourShow()}},
+ {sel:'#route',t:"Watch the four steps run one after another: the reports are pulled, plain rules check them, flags go out, and the dashboard refreshes. Nobody logged in.",wait:()=>!S.busy},
+ {sel:'#pane .kpis',tab:'dash',t:"The dashboard updated itself: six numbers, each with the change since last week."},
+ {sel:'#pane .rows',tab:'dash',t:"Each flag went to the person who owns it. Tap a row to open that person's list."},
+ {sel:'#pane .who',tab:'flags',t:"Flags by person: the Clinical Director, Billing and Scheduling each see only their own list. Try Mark done on one."},
+ {sel:'#pane .day',tab:'files',t:"Every report lands in the reports folder on schedule. Tap one to see what's inside."},
+ {sel:'#pane .rule',tab:'rules',t:"Rules are plain checks you approve. Change 30 to 45 and the line underneath shows what it would catch."},
+ {sel:'#tourbtn',t:"That's the tour. Click around freely: Reset demo at the bottom starts over, and this button runs the tour again.",next:'Finish'}];
+const tEl=()=>{const st=STEPS[TR.i];return st&&document.querySelector(st.sel)};
+const tourPlace=()=>{if(!TR.on)return;const el=tEl(),ring=$('#tring'),bub=$('#tbub');if(!el){ring.hidden=true;return}
+  const r=el.getBoundingClientRect(),sx=scrollX,sy=scrollY,pad=6;ring.hidden=false;
+  Object.assign(ring.style,{left:(r.left+sx-pad)+'px',top:(r.top+sy-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+  bub.classList.remove('below','above','fixed');bub.style.left=bub.style.top='';
+  const bw=bub.offsetWidth,bh=bub.offsetHeight,gap=16;
+  let mode=r.bottom+gap+bh+12<=innerHeight?'below':r.top-gap-bh-12>=0?'above':'fixed';
+  bub.classList.add(mode);if(mode==='fixed')return;
+  const cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-bw-12,cx-bw/2));
+  bub.style.left=(left+sx)+'px';bub.style.top=(mode==='below'?r.bottom+gap:r.top-gap-bh)+sy+'px';
+  $('#tarr').style.left=Math.max(16,Math.min(bw-32,cx-left-8))+'px'};
+const tourSync=()=>{if(!TR.on)return;const st=STEPS[TR.i],w=st.wait&&!st.wait();$('#tnext').disabled=!!w;$('#tnext').textContent=w?'Running…':(st.next||'Next');requestAnimationFrame(tourPlace)};
+const tourShow=()=>{const st=STEPS[TR.i];if(st.tab&&S.tab!==st.tab)setTab(st.tab);
+  $('#tn').textContent='Step '+(TR.i+1)+' of '+STEPS.length;$('#tt').textContent=st.t;$('#tback').hidden=TR.i===0||TR.i===2;$('#tbub').hidden=false;
+  const el=tEl();if(el){const r=el.getBoundingClientRect();el.scrollIntoView({block:r.height>innerHeight*.45?'start':'center',behavior:'auto'});if(r.height>innerHeight*.45)scrollBy(0,-16)}
+  tourSync();const ring=$('#tring');ring.style.animation='none';void ring.offsetWidth;ring.style.animation='';$('#tnext').focus({preventScroll:true})};
+const tourStart=()=>{if(S.busy)return;TR.on=true;TR.i=0;resetDemo();tourShow()};
+const tourEnd=()=>{TR.on=false;$('#tring').hidden=true;$('#tbub').hidden=true;try{localStorage.setItem('abaTourDone','1')}catch(_){}};
+$('#tnext').addEventListener('click',()=>{const st=STEPS[TR.i];if(st.act)return st.act();if(TR.i>=STEPS.length-1)return tourEnd();TR.i++;tourShow()});
+$('#tback').addEventListener('click',()=>{if(TR.i>0){TR.i--;if(TR.i===2)TR.i=1;tourShow()}});
+$('#tskip').addEventListener('click',tourEnd);
+$('#tourbtn').addEventListener('click',tourStart);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&TR.on)tourEnd()});
+addEventListener('resize',()=>requestAnimationFrame(tourPlace));
+addEventListener('scroll',()=>requestAnimationFrame(tourPlace),{passive:true});
+
+const seen=(()=>{try{return localStorage.getItem('abaTourDone')}catch(_){return null}})();
+if(!location.hash&&!seen&&!/[?&]notour/.test(location.search))setTimeout(tourStart,900);
+if(Object.values(HN).some(h=>'#'+h===location.hash))setTimeout(()=>$('#tabs').scrollIntoView({block:'start'}),0);
+}
+</script>
+</body></html>
