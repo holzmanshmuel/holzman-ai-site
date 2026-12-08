@@ -3,6 +3,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ABA Reports Demo</title>
+<meta name="description" content="Press Run to watch one morning: reports pulled on schedule, plain rules check them, each flag goes to its owner, the dashboard refreshes. Made-up data.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Holzman AI &amp; Automations">
+<meta property="og:url" content="https://holzman.ai/demo/aba-reports/">
+<meta property="og:title" content="ABA reports that run themselves: an interactive demo">
+<meta property="og:description" content="Press Run to watch one morning: reports pulled on schedule, plain rules check them, each flag goes to its owner, the dashboard refreshes. Made-up data.">
+<meta property="og:image" content="https://holzman.ai/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Holzman AI &amp; Automations — Custom automations. Streamlined operations.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="An interactive demo of a weekly reporting routine for an ABA therapy agency, running on made-up data. Press Run to watch reports get pulled on schedule, plain rules raise flags that go to the right person, and a KPI dashboard refresh itself. Tabs show the dashboard, each person's flags, the reports folder and rules you can change. Similar to an operations dashboard or a workflow automation demo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -14,6 +28,7 @@
    TYPE Urbanist 800 for titles and figures, Inter for text, IBM Plex Mono for codes and times
    LAYOUT laptop: title, then one wide app card (week + run, route, tabs); phone: stacked, route 2x2 */
 :root{color-scheme:light dark;--bg:light-dark(#F7F7F7,#0F1115);--surface:light-dark(#FFFFFF,#171A21);--panel:light-dark(#F0F0F1,#1F232C);--ink:light-dark(#111111,#F3F4F6);--body:light-dark(#4B4D53,#C9CCD3);--muted:light-dark(#66686F,#A0A4AD);--line:light-dark(#E6E6E8,#2C313C);--line2:light-dark(#EFEFF0,#252A34);--blue:#007AFF;--fill:#0070EA;--btext:light-dark(#0062D1,#7DB8FF);--b50:light-dark(#EAF3FF,#14243D);--b100:light-dark(#D6E8FF,#1F3A60);--ok:light-dark(#157A41,#6AD69A);--oks:light-dark(#E5F5EB,#123020);--warn:light-dark(#9A5600,#F2B661);--warns:light-dark(#FFF2DB,#33270F);--err:light-dark(#B42318,#FF9488);--errs:light-dark(#FDECEA,#3A1815);--e1:0 1px 2px rgba(17,17,17,.05),0 8px 24px rgba(17,17,17,.06);--display:"Urbanist","Helvetica Neue",Arial,sans-serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--spring:cubic-bezier(.34,1.56,.64,1)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#F7F7F7;--surface:#FFFFFF;--panel:#F0F0F1;--ink:#111111;--body:#4B4D53;--muted:#66686F;--line:#E6E6E8;--line2:#EFEFF0;--btext:#0062D1;--b50:#EAF3FF;--b100:#D6E8FF;--ok:#157A41;--oks:#E5F5EB;--warn:#9A5600;--warns:#FFF2DB;--err:#B42318;--errs:#FDECEA}}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -343,7 +358,7 @@ $('#pane').addEventListener('input',e=>{const t=e.target;if(t.type!=='number')re
 $('#pane').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(Number.isNaN(i))return;const r=RULES[i];
   if(t.classList.contains('sw')){r.on=t.checked;t.closest('.rule').classList.toggle('off',!r.on)}else if(t.type==='number'){const v=Math.round(+t.value);r.n=Math.min(r.max,Math.max(r.min,Number.isFinite(v)?v:r.n));t.value=r.n}else r[t.dataset.f]=t.value;
   refresh()});
-const resetDemo=()=>{RULES.forEach((r,i)=>Object.assign(r,DEF[i]));S.w=2;S.ran=new Set([-1,0,1]);S.tab='dash';S.who='Clinical Director';S.file=null;S.done.clear();S.stage=4;render()};
+const resetDemo=()=>{RULES.forEach((r,i)=>Object.assign(r,DEF[i]));S.w=2;S.ran=new Set([-1,0,1]);S.tab='dash';S.who='Clinical Director';S.file=null;S.done.clear();S.stage=4;try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}render()};
 $('#reset').addEventListener('click',()=>{if(S.busy)return;tourEnd();resetDemo()});
 fromHash();render();
 const STEPS=[
