@@ -15,3 +15,4 @@ The source of https://holzman.ai: hand-written pages plus a small Cloudflare Wor
 - A date check for the "current as of" line on the page for AI agents. It runs on every pull request.
 - The menu and footer are copied into every page. When you change one, change all of them.
 - A menu, footer and link check. It runs on every pull request and fails when one page was missed, or when an internal link points at nothing the site serves. It also checks the site's own addresses in page metadata (preview images, page addresses) and in the sitemap. Pages that differ on purpose are listed in the check's exceptions file, each with its reason.
+- A content check (`public-wording` in CI). It runs on every pull request and fails when a listed term appears in any file or file name, in the pull request's title, body or branch name, or in a commit message.

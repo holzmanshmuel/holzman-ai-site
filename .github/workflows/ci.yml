@@ -7,6 +7,8 @@ name: ci
 
 on:
   pull_request:
+    # edited: a changed pull request title or body is checked again (public-wording).
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -45,3 +47,40 @@ jobs:
         run: python3 -I tests/test_site_chrome.py
       - name: Menu, footer and link check
         run: python3 -I scripts/site_chrome.py check
+
+  # HOLZMAN-581: content check. The site publishes on merge and this repository
+  # is public, so this job fails a pull request that puts a listed term in any
+  # file or name, its title, body or branch name, or a commit message. The list
+  # is hashes only; logs name only a term number.
+  public-wording:
+    runs-on: ubuntu-latest
+    steps:
+      # One commit only: the script fetches the commits it needs quietly (a full fetch lists every branch name
+      # in the public log).
+      - uses: actions/checkout@v4
+      - name: Tests for the content check
+        run: python3 -I tests/test_public_wording.py
+      # A pull request is judged by its BASE commit's copy of the check, so an edit to the script can't loosen the
+      # check that judges it (SEC, HOLZMAN-581). The PR's own copy is used only while main has none yet. (This
+      # file itself comes from the PR, so review still matters for edits here.)
+      - name: Pick the copy of the check that judges this run
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          cp scripts/public_wording.py "$RUNNER_TEMP/content_check.py"
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --quiet --no-tags origin "$BASE_SHA"
+            if git cat-file -e "$BASE_SHA:scripts/public_wording.py" 2>/dev/null; then
+              git show "$BASE_SHA:scripts/public_wording.py" > "$RUNNER_TEMP/content_check.py"
+            fi
+          fi
+      - name: Content check on every file and name
+        run: python3 -I "$RUNNER_TEMP/content_check.py" check --root "$GITHUB_WORKSPACE"
+      # Reads the PR title, body, branch name and commit range from $GITHUB_EVENT_PATH,
+      # never from env: GitHub prints a step's env values in the public log.
+      - name: Content check on the pull request text, branch name and commits
+        if: github.event_name == 'pull_request'
+        run: python3 -I "$RUNNER_TEMP/content_check.py" check-pr
+      - name: Content check on the messages of commits pushed to main
+        if: github.event_name == 'push'
+        run: python3 -I "$RUNNER_TEMP/content_check.py" check-push
