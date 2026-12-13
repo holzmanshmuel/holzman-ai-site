@@ -217,12 +217,16 @@ def commit_file_problems(sha):
     except (OSError, subprocess.CalledProcessError) as exc:
         return ["could not read the files of commit %s (%s)" % (sha[:7], exc.__class__.__name__)]
     problems = []
+    named = set()
     for raw in sorted({n for n in names.split(b"\0") if n}):
         name = raw.decode("utf-8", errors="replace")
-        place = "commit %s %s" % (sha[:7], safe_place(name))
-        if safe_place(name) != name and hits_in(name.rsplit("/", 1)[-1]):
-            problems.extend(report("the name of a file in " + place, sorted({(n, None) for n, _ in hits_in(name)}),
-                                   "commit-file"))
+        clean = safe_place(name)
+        place = "commit %s %s" % (sha[:7], clean)
+        # A term in ANY part of the path counts, a folder too (git lists files only), once per place.
+        if clean != name and clean not in named:
+            named.add(clean)
+            problems.extend(report("the name of a file or folder in " + place,
+                                   sorted({(n, None) for n, _ in hits_in(name)}), "commit-file"))
         try:
             data = subprocess.run(["git", "cat-file", "blob", "%s:%s" % (sha, name)], capture_output=True,
                                   check=True).stdout

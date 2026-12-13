@@ -229,8 +229,37 @@ class PullRequest(unittest.TestCase):
         self.assertFalse(TERM in result.stdout.lower(), "the output carries the term")
         self.assertEqual(result.returncode, 1, masked(result.stdout))
         self.assertTrue("page.html" in result.stdout, masked(result.stdout))
-        self.assertTrue("the name of a file in commit" in result.stdout, masked(result.stdout))
+        self.assertTrue("the name of a file or folder in commit" in result.stdout, masked(result.stdout))
         self.assertTrue("fresh branch from main" in result.stdout, masked(result.stdout))
+
+    def test_folder_name_in_an_earlier_pull_request_commit(self):
+        # Codex P2 on PR 24: a term in a folder name, renamed away by a later commit of the same PR, stays in the
+        # history a keep-commits merge publishes; git lists files only, so every part of the path is checked.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = tmp.name
+
+        def git(*args):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                                  cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "base")
+        base = git("rev-parse", "HEAD")
+        folder = pathlib.Path(repo) / ("pages-%s" % TERM)
+        folder.mkdir()
+        (folder / "a.html").write_text("<p>fine</p>\n", encoding="utf-8")
+        (folder / "b.html").write_text("<p>fine</p>\n", encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "add pages")
+        git("mv", folder.name, "pages")
+        git("commit", "-q", "-m", "rename the folder")
+        head = git("rev-parse", "HEAD")
+        result = self.run_pr(event(base=base, head=head), cwd=repo)
+        self.assertFalse(TERM in result.stdout.lower(), "the output carries the term")
+        self.assertEqual(result.returncode, 1, masked(result.stdout))
+        self.assertEqual(result.stdout.count("the name of a file or folder in commit"), 1, masked(result.stdout))
+        self.assertTrue("an item under ./" in result.stdout, masked(result.stdout))
 
     def test_commit_messages(self):
         repo, base, _, head = self.repo()
